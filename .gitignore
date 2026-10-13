@@ -27,3 +27,6 @@ secrets/
 # Project-local package manager state
 .npm/
 .config/
+
+# Private local-only staff session pilot
+.runtime/
