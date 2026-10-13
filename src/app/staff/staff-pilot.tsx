@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import styles from './staff.module.css'
+import { createCartId as createRequestId } from '@/lib/cart-id'
 type Job = { id:string; version:number; owner_admin_id:string; commercial_state:string; art_state:string; production_state:string; dates:{production_due:string|null;customer_due:string|null} }
 type Quote = { id:string; total_minor:number; hash:string }
 type User = {user_id:string;role:string}
@@ -9,7 +10,7 @@ export default function StaffPilot() {
   const [email,setEmail]=useState(''), [password,setPassword]=useState(''), [customer,setCustomer]=useState('cus_synthetic_quote'), [quantity,setQuantity]=useState(100)
   const [customerDue,setCustomerDue]=useState(''), [productionDue,setProductionDue]=useState(''), [message,setMessage]=useState(''), [busy,setBusy]=useState(false), [loaded,setLoaded]=useState(false)
   const api=useCallback(async (route:string,method='GET',body?:unknown,requestCsrf=csrf) => {
-    const response=await fetch('/staff/api/'+route,{method,credentials:'same-origin',cache:'no-store',headers:{...(body?{'Content-Type':'application/json'}:{}),...(method!=='GET'?{'X-LP-CSRF':requestCsrf,'Idempotency-Key':crypto.randomUUID()}:{})},body:body?JSON.stringify(body):undefined})
+    const response=await fetch('/staff/api/'+route,{method,credentials:'same-origin',cache:'no-store',headers:{...(body?{'Content-Type':'application/json'}:{}),...(method!=='GET'?{'X-LP-CSRF':requestCsrf,'Idempotency-Key':createRequestId()}:{})},body:body?JSON.stringify(body):undefined})
     const data=await response.json()
     if (!response.ok) { if(response.status===401){setUser(null);setSelected(null);setJobs([]);setDraft(null)} throw Error(data.message||'Request failed') }
     return data
