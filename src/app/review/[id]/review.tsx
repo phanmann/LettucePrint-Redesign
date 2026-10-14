@@ -5,14 +5,14 @@ import { reviewClient, ReviewError, type ReviewDecision, type ReviewJob } from '
 import styles from './review.module.css'
 const money = (amount: number, currency: string) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount / 100)
 const label = (text: string) => text.replaceAll('_', ' ')
-export default function CustomerReview({ id }: { id: string }) {
+export default function CustomerReview({ id, backend }: { id: string; backend?: string }) {
   const [token, setToken] = useState(''), [email, setEmail] = useState(''), [password, setPassword] = useState('')
   const [job, setJob] = useState<ReviewJob | null>(null), [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   const [confirmed, setConfirmed] = useState(false), [proofConfirmed, setProofConfirmed] = useState(false), [proofLoaded, setProofLoaded] = useState(false)
   const [proofUrl, setProofUrl] = useState('')
   const lock = useRef(false)
   useEffect(() => () => { if (proofUrl) URL.revokeObjectURL(proofUrl) }, [proofUrl])
-  function client() { return reviewClient(process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || 'http://localhost:9000', process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || '') }
+  function client() { return reviewClient(backend || process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || 'http://localhost:9000', process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || '') }
   function clearReview() { setJob(null); setConfirmed(false); setProofConfirmed(false); setProofLoaded(false); setProofUrl('') }
   async function load(bearer: string) { clearReview(); const current = await client().read(id, bearer); setJob(current) }
   async function run(task: () => Promise<void>) {

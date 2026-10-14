@@ -1,10 +1,12 @@
 import 'server-only'
+import { protectedStaffConfig } from './staff-protected-config'
+import { protectedStaffBff } from './staff-protected-bff'
 import { configuredStaffStore } from './staff-session-postgres'
 import { NextRequest, NextResponse } from 'next/server'
 import { ABSOLUTE_MS, STAFF_COOKIE, sameSecret, staffBackendPath } from './staff-session-core'
 let sharedStore: ReturnType<typeof configuredStaffStore> | undefined
 function getStore() { return sharedStore ??= configuredStaffStore() }
-export function staffPilotEnabled() { return process.env.LP_STAFF_LOCAL_PILOT === 'true' && process.env.NODE_ENV === 'development' }
+export function staffPilotEnabled() { return (process.env.LP_STAFF_LOCAL_PILOT === 'true' && process.env.NODE_ENV === 'development') || Boolean(protectedStaffConfig()) }
 function secureCookie() { return process.env.LP_STAFF_ORIGIN?.startsWith('https://') === true }
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff' } })
@@ -23,6 +25,7 @@ async function backend(route: string, bearer?: string, body?: unknown, key?: str
   return { status:response.status, data:await response.json() }
 }
 export async function staffBff(req: NextRequest, parts: string[]) {
+  if (process.env.NODE_ENV === 'production') return protectedStaffBff(req, parts)
   if (!staffPilotEnabled()) return json({message:'Not found'},404)
   try {
     const store = getStore()
