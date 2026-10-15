@@ -40,6 +40,7 @@ export async function staffBff(req: NextRequest, parts: string[]) {
       const input = JSON.parse(raw) as Record<string,unknown>
       if (Object.keys(input).some(k => !['email','password'].includes(k)) || typeof input.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.password !== 'string' || !input.password || input.password.length > 512) return json({message:'Email and password required'},400)
       const auth = await backend('/auth/user/emailpass',undefined,input)
+      if (auth.status >= 500) return json({message:'Staff authorization unavailable'},503)
       if (auth.status !== 200 || typeof auth.data.token !== 'string') return json({message:'Staff sign-in failed'},401)
       const me = await backend('/admin/lp/cockpit/me',auth.data.token)
       if (me.status !== 200) return json({message:'Active staff membership required'},403)

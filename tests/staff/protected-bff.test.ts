@@ -23,3 +23,30 @@ test('protected BFF signs exact bytes, strips session from JSON, sets secure coo
   process.env.VERCEL_ENV='production';assert.equal((await protectedStaffBff(request('session'),['session'])).status,404)
  }finally{globalThis.fetch=originalFetch;for(const key of Object.keys(process.env))if(!(key in old))delete process.env[key];Object.assign(process.env,old)}
 })
+
+for(const scenario of [
+ {name:'native outage mapped to 503',status:503,expected:503},
+ {name:'transport rejection',reject:true,expected:503},
+ {name:'genuine credential 401',status:401,expected:401},
+])test('login cookie handling: '+scenario.name,async()=>{
+ const old={...process.env},originalFetch=globalThis.fetch
+ Object.assign(process.env,env);delete process.env.LP_STAFF_ORIGIN;delete process.env.LP_STAFF_LOCAL_PILOT
+ let calls=0
+ globalThis.fetch=async(_url,init)=>{
+  calls++
+  assert.equal(JSON.parse(Buffer.from(new Headers(init?.headers).get('x-lp-envelope')!,'base64url').toString()).operation,'login')
+  assert.equal(JSON.parse(String(init?.body)).previousSession,'a'.repeat(43))
+  if(scenario.reject)throw Error('synthetic rejection')
+  return Response.json({message:'Sign-in unavailable or denied'},{status:scenario.status})
+ }
+ try{
+  // Go through the production delegation, not only the protected helper.
+  const {staffBff}=await import('../../src/lib/staff-bff')
+  const response=await staffBff(new NextRequest(origin+'/staff/api/session',{method:'POST',headers:{origin,cookie:'lp_staff_pilot='+'a'.repeat(43)},body:JSON.stringify({email:'qa@synthetic.invalid',password:'synthetic'})}),['session'])
+  assert.equal(response.status,scenario.expected);assert.equal(calls,1)
+  if(scenario.expected===401){
+   const cookie=response.headers.get('set-cookie')!
+   for(const flag of ['Max-Age=0','HttpOnly','Secure','SameSite=strict','Path=/staff'])assert.ok(cookie.includes(flag))
+  }else assert.equal(response.headers.get('set-cookie'),null)
+ }finally{globalThis.fetch=originalFetch;for(const key of Object.keys(process.env))if(!(key in old))delete process.env[key];Object.assign(process.env,old)}
+})
