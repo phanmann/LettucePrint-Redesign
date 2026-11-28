@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
-import Button from '@/components/ui/Button'
+import { ArrowRight } from 'lucide-react'
 import ProductPreviewImage from '@/components/shop/ProductPreviewImage'
 
 export const metadata: Metadata = {
@@ -49,21 +49,27 @@ export default function MarketingMaterialsPage() {
           <p className="max-w-2xl text-body-lg text-gray-500">Cards, mailers, flyers, posters, brochures, and booklets — built for launches, events, retail, sales teams, and client leave-behinds.</p>
         </div>
       </section>
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h2 className="text-h4 font-semibold text-gray-900 mb-6 pb-3 border-b border-gray-100">Marketing Materials</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map(product => <article key={product.href} className="bg-white rounded-card shadow-card border border-gray-100 overflow-hidden flex flex-col">
-            <div className="relative h-44 w-full overflow-hidden bg-gray-100">
-              <ProductPreviewImage productPath={product.imagePath} alt={product.name} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
-            </div>
-            <div className="p-5 flex flex-col flex-1">
-              <h3 className="text-h4 font-semibold text-gray-900 mb-3">{product.name}</h3>
-              <ul className="space-y-1.5 mb-5 flex-1">
-                {product.features.map(feature => <li key={feature} className="flex items-center gap-2 text-xs text-gray-600"><span className="w-1.5 h-1.5 rounded-full bg-lp-green flex-shrink-0" />{feature}</li>)}
+      <section className="py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-5">
+          {products.map(product => (
+            <Link key={product.href} href={product.href} className="group flex flex-col focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lp-green bg-white border border-gray-100 rounded-card p-7 min-w-0 shadow-card hover:shadow-card-hover hover:-translate-y-1 transition-all">
+              <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-gray-50 mb-6">
+                <ProductPreviewImage
+                  productPath={product.imagePath}
+                  alt={product.name}
+                  sizes="(min-width: 1280px) 344px, (min-width: 768px) calc((100vw - 240px) / 3), (min-width: 640px) calc(100vw - 106px), calc(100vw - 90px)"
+                  className="object-cover"
+                />
+              </div>
+              <h2 className="text-h3 font-semibold text-gray-900 mb-3">{product.name}</h2>
+              <ul className="space-y-2 mb-6">
+                {product.features.map(feature => (
+                  <li key={feature} className="text-small text-gray-600">{feature}</li>
+                ))}
               </ul>
-              <Link href={product.href}><Button variant="secondary" size="md" className="w-full bg-white">Get a Quote</Button></Link>
-            </div>
-          </article>)}
+              <span className="mt-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-lp-green">View options <ArrowRight size={13} /></span>
+            </Link>
+          ))}
         </div>
       </section>
     </main>
