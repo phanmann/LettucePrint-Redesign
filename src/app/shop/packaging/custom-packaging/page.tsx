@@ -50,13 +50,13 @@ export default function CustomPackagingPage() {
         {/* Capabilities */}
         <section className="py-16 bg-gray-50 border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-h2 font-semibold text-gray-900 mb-10">What we bring to the table</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <h2 className="text-h3 font-semibold text-gray-900 mb-6">What we bring to the table</h2>
+            <div className="grid grid-cols-1 gap-4">
               {CAPABILITIES.map(cap => (
-                <div key={cap.label} className="bg-white rounded-2xl border border-gray-100 p-6">
+                <div key={cap.label} className="min-w-0 bg-white rounded-2xl border border-gray-200 p-5 sm:p-6">
                   <div className="w-2 h-2 rounded-full bg-lp-green mb-4" />
                   <h3 className="text-base font-semibold text-gray-900 mb-2">{cap.label}</h3>
-                  <p className="text-sm text-gray-600 leading-relaxed">{cap.desc}</p>
+                  <p className="text-base text-gray-600 leading-relaxed">{cap.desc}</p>
                 </div>
               ))}
             </div>
