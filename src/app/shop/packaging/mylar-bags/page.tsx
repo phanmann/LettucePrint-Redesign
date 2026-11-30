@@ -1,59 +1,14 @@
 'use client'
 
 import OrderShortcut from '@/components/shop/OrderShortcut'
-import { useState } from 'react'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import CustomPackagingHeroForm from '@/components/quote/CustomPackagingHeroForm'
-import { ArrowRight, ChevronDown } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
-import ProductPreviewImage from '@/components/shop/ProductPreviewImage'
 import CollectionGallery from '@/components/shop/CollectionGallery'
 
-const PRODUCTS = [
-  {
-    id: 'mylar-standard',
-        href: '/shop/packaging/mylar-bags/standard',
-    name: 'Standard Mylar Bag',
-    subtitle: '4 × 5 in. eighth size · from $1,200 / 1,000',
-    description: 'Custom-printed 4 × 5 in. eighth-size bags. Choose a standard or child-resistant zipper. Gloss and Matte are included; Soft-Touch is +$50 per order. Metallic and Holographic available by quote.',
-    features: [
-      'Smell-proof barrier',
-      'Heat-sealable top',
-      'Child-resistant zipper option',
-      'Full-color custom print',
-      '4 × 5 in. online pricing · 1,000 minimum',
-      'Gloss or Matte included · Soft-Touch +$50',
-    ],
-    turnaround: 'Confirmed after proof approval',
-    color: '#E8F5F1',
-    imageAlt: 'Standard mylar bag printed with custom design',
-  },
-  {
-    id: 'mylar-diecut',
-        href: '/shop/packaging/mylar-bags/die-cut',
-    name: 'Die-Cut Mylar Bag',
-    subtitle: 'Custom shapes available',
-    description: "Custom-shaped mylar bags cut to your brand's silhouette. Stand out on the shelf with a unique form factor.",
-    features: [
-      'Custom die-cut shape',
-      'Smell-proof barrier',
-      'Heat-sealable',
-      'Full-color print',
-      'Zipper or tear-notch options',
-      'Great for cannabis & boutique food brands',
-    ],
-    turnaround: '14–21 business days',
-    color: '#F5F0E8',
-    imageAlt: 'Die-cut mylar bag with custom shape',
-  },
-]
-
 export default function MylarBagsPage() {
-  const [expanded, setExpanded] = useState<string | null>(null)
-
   return (
     <>
       <Navbar />
@@ -70,50 +25,6 @@ export default function MylarBagsPage() {
               />
             </div>
             <div data-mobile-order-module role="region" aria-label="Request quote" tabIndex={-1} className="product-order-panel product-order-target product-quote-panel"><CustomPackagingHeroForm quoteType="mylar-bags" /></div>
-          </div>
-        </section>
-
-        <section className="py-16 bg-gray-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {PRODUCTS.map(product => (
-                <div key={product.id} className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200">
-                  <div className="relative w-full h-48 overflow-hidden" style={{ backgroundColor: product.color }}>
-                    <ProductPreviewImage
-                      productPath={product.href}
-                      alt={product.imageAlt ?? product.name}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                  </div>
-                  <div className="p-5">
-                    <h2 className="text-base font-semibold text-gray-900 mb-1">{product.name}</h2>
-                    <p className="text-xs text-gray-400 mb-3">{product.subtitle}</p>
-                    <p className="text-sm text-gray-600 mb-4 leading-relaxed">{product.description}</p>
-                    <button onClick={() => setExpanded(expanded === product.id ? null : product.id)} className="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-lp-green transition-colors mb-4">
-                      <ChevronDown size={14} className={`transition-transform duration-200 ${expanded === product.id ? 'rotate-180' : ''}`} />
-                      {expanded === product.id ? 'Hide details' : 'See details'}
-                    </button>
-                    <AnimatePresence>
-                      {expanded === product.id && (
-                        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.15 }} className="overflow-hidden">
-                          <ul className="space-y-1.5 mb-4">
-                            {product.features.map(f => (
-                              <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
-                                <span className="w-1.5 h-1.5 rounded-full bg-lp-green flex-shrink-0" />{f}
-                              </li>
-                            ))}
-                          </ul>
-                          <p className="text-xs text-gray-400 mb-4">Production: {product.turnaround}</p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                    <Link href={product.href}>
-                      <Button variant="secondary" size="sm" className="w-full bg-white">Order Now <ArrowRight size={14} className="ml-1" /></Button>
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
