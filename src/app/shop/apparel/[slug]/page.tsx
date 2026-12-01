@@ -117,32 +117,12 @@ export default async function ApparelServicePage({ params }: { params: Promise<{
   return (
     <>
       <Navbar />
-      <main className="pt-[72px] product-apparel-layout">
+      <main className="pt-[72px]">
         <section className="bg-white border-b border-gray-100 py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lp-green mb-4">{service.eyebrow}</p>
             <h1 className="text-display font-semibold text-gray-900 mb-5 max-w-3xl mx-auto">{service.title}</h1>
             <p className="text-body-lg text-gray-500 max-w-2xl mx-auto">{service.description}</p>
-          </div>
-        </section>
-
-        <section data-mobile-order-module tabIndex={-1} id="request-quote" aria-label={service.slug === 'embroidery' ? 'Request an embroidery quote' : `Request a ${service.title.toLowerCase()} quote`} className="product-order-panel product-order-target product-apparel-panel py-16 bg-white border-t border-gray-100">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10">
-              <h2 className="text-h2 font-semibold text-gray-900 mb-4">Ready to price it?</h2>
-              <p className="text-body text-gray-500">{service.slug === 'embroidery' ? 'Send garment type, quantity, embroidery locations, thread colors, and deadline. We’ll prepare a quote.' : (service.slug === 'dtg' || service.slug === 'dtf') ? 'Tell us about your garments, print placements, artwork, and in-hands date. We’ll review the details and prepare a quote.' : 'Send garment type, quantity, print locations, artwork, and deadline. We’ll recommend the cleanest production route.'}</p>
-            </div>
-            {service.slug === 'screenprint' ? (
-              <QuoteForm initialValues={{ service: 'Screen Printing', projectDetails: {} }} lockService allowArtwork />
-            ) : service.slug === 'embroidery' ? (
-              <QuoteForm initialValues={{ service: 'Embroidery', projectDetails: {} }} lockService allowArtwork />
-            ) : service.slug === 'dtg' ? (
-              <QuoteForm initialValues={{ service: 'DTG Printing', projectDetails: {} }} lockService allowArtwork />
-            ) : service.slug === 'dtf' ? (
-              <QuoteForm initialValues={{ service: 'DTF Printing', projectDetails: {} }} lockService allowArtwork />
-            ) : (
-              <div className="text-center"><Link href="/get-quote"><Button size="lg">Request a Quote</Button></Link></div>
-            )}
           </div>
         </section>
 
@@ -162,6 +142,26 @@ export default async function ApparelServicePage({ params }: { params: Promise<{
             </div>
           </div>
         </section>
+        <section data-mobile-order-module tabIndex={-1} id="request-quote" aria-label={service.slug === 'embroidery' ? 'Request an embroidery quote' : `Request a ${service.title.toLowerCase()} quote`} className="product-order-target py-16 bg-white border-t border-gray-100">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h2 className="text-h2 font-semibold text-gray-900 mb-4">Ready to price it?</h2>
+              <p className="text-body text-gray-500">{service.slug === 'embroidery' ? 'Send garment type, quantity, embroidery locations, thread colors, and deadline. We’ll prepare a quote.' : (service.slug === 'dtg' || service.slug === 'dtf') ? 'Tell us about your garments, print placements, artwork, and in-hands date. We’ll review the details and prepare a quote.' : 'Send garment type, quantity, print locations, artwork, and deadline. We’ll recommend the cleanest production route.'}</p>
+            </div>
+            {service.slug === 'screenprint' ? (
+              <QuoteForm initialValues={{ service: 'Screen Printing', projectDetails: {} }} lockService allowArtwork />
+            ) : service.slug === 'embroidery' ? (
+              <QuoteForm initialValues={{ service: 'Embroidery', projectDetails: {} }} lockService allowArtwork />
+            ) : service.slug === 'dtg' ? (
+              <QuoteForm initialValues={{ service: 'DTG Printing', projectDetails: {} }} lockService allowArtwork />
+            ) : service.slug === 'dtf' ? (
+              <QuoteForm initialValues={{ service: 'DTF Printing', projectDetails: {} }} lockService allowArtwork />
+            ) : (
+              <div className="text-center"><Link href="/get-quote"><Button size="lg">Request a Quote</Button></Link></div>
+            )}
+          </div>
+        </section>
+
         <section className="py-16 bg-white border-t border-gray-100">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"><FaqSection faqs={SERVICE_FAQS[service.slug] ?? []} /></div>
         </section>
