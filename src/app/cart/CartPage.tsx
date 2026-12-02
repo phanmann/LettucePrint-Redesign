@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import ProductPreviewImage from '@/components/shop/ProductPreviewImage'
 import { Trash2, Upload, CheckCircle, AlertCircle, Loader2, ShoppingBag, ArrowRight, Plus, FileText } from 'lucide-react'
@@ -26,28 +26,28 @@ function isPreviewablePdf(filenameOrUrl?: string): boolean {
 }
 
 function CartThumbnail({ item }: { item: CartItem }) {
+  const dialog = useRef<HTMLDialogElement>(null)
   if (item.artworkUrl) {
     const previewName = item.artworkFilename ?? item.artworkUrl
 
     if (isPreviewableImage(previewName)) {
       return (
-        <a
-          href={item.artworkUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative block w-16 h-16 rounded-lg overflow-hidden border border-lp-green/30 bg-gray-50"
-          aria-label={`Open uploaded artwork for ${item.product}`}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.artworkUrl}
-            alt={`Uploaded artwork for ${item.product}`}
-            className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
-          />
-          <span className="absolute inset-x-0 bottom-0 bg-lp-green/90 text-white text-[9px] font-bold uppercase tracking-wider text-center py-0.5">
-            Artwork
-          </span>
-        </a>
+        <>
+          <button type="button" onClick={() => dialog.current?.showModal()} aria-label={'Expand artwork for ' + item.product} aria-haspopup="dialog" className="block w-32 sm:w-40 rounded-lg border border-lp-green/30 bg-gray-50 overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.artworkUrl} alt={'Uploaded artwork for ' + item.product} className="w-full h-32 sm:h-40 object-contain" />
+            <span className="block bg-lp-green text-white text-xs py-1.5">Expand artwork</span>
+          </button>
+          <dialog ref={dialog} aria-label={'Artwork for ' + item.product} className="m-auto w-[calc(100%-2rem)] max-w-4xl max-h-[90dvh] rounded-xl p-4 backdrop:bg-black/60" onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+            <div className="flex justify-between items-center gap-4 mb-3">
+              <p className="font-semibold min-w-0 break-words">{item.artworkFilename ?? item.product}</p>
+              <button type="button" autoFocus onClick={() => dialog.current?.close()} className="shrink-0 rounded border px-3 py-2 focus-visible:outline-2">Close</button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.artworkUrl} alt={'Full artwork for ' + item.product} className="w-full max-h-[65dvh] object-contain" />
+            <a href={item.artworkUrl} target="_blank" rel="noopener noreferrer" className="inline-block mt-3 underline text-sm">Open original artwork (new tab)</a>
+          </dialog>
+        </>
       )
     }
 
@@ -57,7 +57,7 @@ function CartThumbnail({ item }: { item: CartItem }) {
           href={item.artworkUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group relative block w-16 h-16 rounded-lg overflow-hidden border border-lp-green/30 bg-white"
+          className="group relative block w-32 h-32 sm:w-40 sm:h-40 rounded-lg overflow-hidden border border-lp-green/30 bg-white"
           aria-label={`Open uploaded PDF artwork for ${item.product}`}
         >
           <iframe
