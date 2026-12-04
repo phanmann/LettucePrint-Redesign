@@ -35,6 +35,7 @@ export default function SpotUVCalculator({ productName }: Props) {
   const rush: RushOption = 'standard'
 
   const price = useMemo(() => {
+    if (!Number.isSafeInteger(quantity) || quantity < 50) return null
     if (!validSize) return null
     return calculateCustomSpotUVPrice(cw, ch, quantity, hits, rush)
   }, [cw, ch, quantity, hits, validSize, rush])
@@ -51,7 +52,7 @@ export default function SpotUVCalculator({ productName }: Props) {
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
-    if (!Number.isSafeInteger(quantity) || quantity < 50) return
+    if (!Number.isSafeInteger(quantity) || quantity < 50 || !price) return
     if (!validSize || !price) return
     addItem({
       product: productName,
@@ -171,7 +172,7 @@ export default function SpotUVCalculator({ productName }: Props) {
       {validSize && price && (
         <>
           <div className="border-t border-gray-200 pt-5 mb-4 flex items-end justify-between">
-            <p className="text-4xl font-bold text-gray-900 leading-none">{price.totalFormatted}</p>
+            <p className="text-4xl font-bold text-gray-900 leading-none">{price?.totalFormatted ?? '—'}</p>
             <p className="text-xs text-gray-400 pb-1">{unitPriceLabel(price.totalCents, quantity, 'sticker')}</p>
           </div>
           <div className="flex gap-2">

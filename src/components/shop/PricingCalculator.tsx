@@ -48,6 +48,7 @@ export default function PricingCalculator({ productName, materials = ['standard'
   const validSize = cw >= 0.5 && cw <= 52 && ch >= 0.5 && ch <= 240
   // Compute price for current selection
   const price = useMemo(() => {
+    if (!Number.isSafeInteger(quantity) || quantity < 50) return null
     if (!validSize) return null
     return calculateCustomStickerPrice(cw, ch, quantity, material, finish)
   }, [cw, ch, quantity, material, finish, validSize])
@@ -65,7 +66,7 @@ export default function PricingCalculator({ productName, materials = ['standard'
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
-    if (!Number.isSafeInteger(quantity) || quantity < 50) return
+    if (!Number.isSafeInteger(quantity) || quantity < 50 || !price) return
     if (!validSize || !price) return
     addItem({
       product: productName,
@@ -206,7 +207,7 @@ export default function PricingCalculator({ productName, materials = ['standard'
         <>
           <div className="border-t border-gray-200 pt-5 mb-4 flex items-end justify-between">
             <div>
-              <p className="text-4xl font-bold text-gray-900 leading-none">{price.totalFormatted}</p>
+              <p className="text-4xl font-bold text-gray-900 leading-none">{price?.totalFormatted ?? '—'}</p>
             </div>
             <p className="text-xs text-gray-400 pb-1">{unitPriceLabel(price.totalCents, quantity, 'sticker')}</p>
           </div>

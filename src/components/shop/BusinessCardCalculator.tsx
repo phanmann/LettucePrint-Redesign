@@ -35,6 +35,7 @@ export default function BusinessCardCalculator({ productName }: Props) {
 
   // Compute price for current selection
   const price = useMemo(() => {
+    if (!Number.isSafeInteger(quantity) || quantity < 50) return null
     return calculatePrice(quantity, finish, weight)
   }, [quantity, finish, weight])
 
@@ -47,7 +48,7 @@ export default function BusinessCardCalculator({ productName }: Props) {
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
-    if (!Number.isSafeInteger(quantity) || quantity < 50) return
+    if (!Number.isSafeInteger(quantity) || quantity < 50 || !price) return
     addItem({
       product: productName,
       size: '3.5" × 2"',
@@ -147,9 +148,9 @@ export default function BusinessCardCalculator({ productName }: Props) {
       {/* ── Price Footer + CTA ── */}
       <div className="border-t border-gray-200 pt-5 mb-4 flex items-end justify-between">
         <div>
-          <p className="text-4xl font-bold text-gray-900 leading-none">{price.totalFormatted}</p>
+          <p className="text-4xl font-bold text-gray-900 leading-none">{price?.totalFormatted ?? '—'}</p>
         </div>
-        <p className="text-sm text-gray-500 pb-1">{unitPriceLabel(price.totalCents, quantity, 'card')}</p>
+        <p className="text-sm text-gray-500 pb-1">{price ? unitPriceLabel(price.totalCents, quantity, 'card') : 'Enter a valid quantity'}</p>
       </div>
       <div className="flex gap-2">
         <Button disabled={quantity < 50 || artwork.busy || quantity > 1000} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
