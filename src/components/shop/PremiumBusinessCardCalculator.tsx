@@ -226,6 +226,7 @@ export default function PremiumBusinessCardCalculator({ productName }: Props) {
         />
       </div>
 
+      {quantity > 1000 && <p className="mb-4 text-sm text-gray-700">For more than 1,000 cards, please call 347.603.0557 for a quote.</p>}
       <ProductArtwork artwork={artwork} />
       {/* ── Price Footer + CTA ── */}
       <div className="border-t border-gray-200 pt-5 mb-4 flex items-end justify-between">
@@ -235,7 +236,7 @@ export default function PremiumBusinessCardCalculator({ productName }: Props) {
         <p className="text-sm text-gray-500 pb-1">{unitPriceLabel(price.totalCents, quantity, 'card')}</p>
       </div>
       <div className="flex gap-2">
-        <Button disabled={artwork.busy} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
+        <Button disabled={artwork.busy || quantity > 1000} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
           {added ? '✓ Added to cart' : 'Add to cart'}
         </Button>
         <Button onClick={() => router.push('/cart')} size="lg" variant="secondary" className="px-4 py-4 rounded-xl border-gray-300 text-gray-700 hover:border-lp-green hover:text-lp-green">
