@@ -1,5 +1,5 @@
-import RelatedProducts from '@/components/shop/RelatedProducts'
 'use client'
+import RelatedProducts from '@/components/shop/RelatedProducts'
 
 import FaqSection from '@/components/seo/FaqSection'
 import OrderShortcut from '@/components/shop/OrderShortcut'
