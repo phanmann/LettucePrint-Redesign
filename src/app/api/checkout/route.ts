@@ -1,3 +1,4 @@
+import { authoritativeBusinessCardPrice } from '@/lib/business-card-checkout'
 import { authoritativeTentPrice, isTentItem } from '@/lib/tent-pricing'
 import { authoritativeBannerPrice } from '@/lib/banner-checkout'
 import type { BannerConfiguration } from '@/lib/banner-pricing'
@@ -64,6 +65,17 @@ interface CartCheckoutBody {
 
 class InvalidCheckoutConfigurationError extends Error {}
 
+// Only server-resolved amounts may reach Stripe; never use a browser price fallback.
+function requireServerPrice(price: number | null | undefined): number {
+  if (price == null) {
+    throw new InvalidCheckoutConfigurationError('Online checkout is not available for this product. Please request a quote.')
+  }
+  if (!Number.isSafeInteger(price) || price <= 0) {
+    throw new InvalidCheckoutConfigurationError('Invalid server price')
+  }
+  return price
+}
+
 function rollLabelDirectionForItem(item: CartItemBody): RollLabelDirection | null {
   if (!['Custom Roll Labels', 'Roll Labels'].includes(item.product)) return null
 
@@ -108,7 +120,9 @@ function authoritativeStickerPrice(item: {
 }): number | null {
   const rush = item.rush === '48hr' || item.rush === '24hr' ? item.rush : 'standard'
 
-  const allowedMaterials = STICKER_PRODUCT_MATERIALS[item.product]
+  const allowedMaterials = Object.hasOwn(STICKER_PRODUCT_MATERIALS, item.product)
+    ? STICKER_PRODUCT_MATERIALS[item.product]
+    : undefined
   if (allowedMaterials) {
     const { width, height } = parseDimensions(item.size)
     if (!(allowedMaterials as string[]).includes(item.material)) {
@@ -200,7 +214,13 @@ export async function POST(req: NextRequest) {
           throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
         }
         const rollLabelDirection = rollLabelDirectionForItem(item)
-        const unitAmount = secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? item.totalCents
+        let secureCardPrice: number | null
+        try {
+          secureCardPrice = authoritativeBusinessCardPrice(item)
+        } catch (error) {
+          throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid business card configuration')
+        }
+        const unitAmount = requireServerPrice(secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? secureCardPrice)
         const productionLabel = securePrintPrice !== null
           ? 'Standard production: 5–7 business days after proof approval'
           : secureTentPrice?.productionLabel ?? (secureRollLabelPrice !== null || secureMylarPrice !== null
@@ -283,7 +303,7 @@ export async function POST(req: NextRequest) {
       // ── Legacy single-item checkout ───────────────────────────────────────
       const {
         size, quantity, material, finish, rush,
-        productName, overridePriceCents, artworkUrl, artworkFilename,
+        productName, artworkUrl, artworkFilename,
       } = body
 
       if (isTentItem({ product: productName })) {
@@ -294,9 +314,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Please configure your banner and request a quote for UPS shipping.', code: 'BANNER_UPS_UNAVAILABLE' }, { status: 503 })
       }
 
-      if (!overridePriceCents) {
-        return NextResponse.json({ error: 'overridePriceCents required' }, { status: 400 })
-      }
 
       const secureStickerPrice = authoritativeStickerPrice({
         product: productName,
@@ -331,7 +348,13 @@ export async function POST(req: NextRequest) {
       } catch (error) {
         throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
       }
-      const unitAmount = secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? overridePriceCents
+      let secureCardPrice: number | null
+      try {
+        secureCardPrice = authoritativeBusinessCardPrice({ product: productName, size, qty: quantity, material, finish, rush })
+      } catch (error) {
+        throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid business card configuration')
+      }
+      const unitAmount = requireServerPrice(secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? secureCardPrice)
       const productionLabel = securePrintPrice !== null
         ? 'Standard production: 5–7 business days after proof approval'
         : secureRollLabelPrice !== null || secureMylarPrice !== null
