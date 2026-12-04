@@ -113,6 +113,7 @@ function CtaBlock({
   return (
     <>
       <ProductArtwork artwork={artwork} />
+      {displayPrice == null && <p className="mb-4 text-sm">This quantity requires a <Link href="/get-quote" className="underline">custom quote</Link>.</p>}
       {displayPrice != null && (
         <div className="flex items-baseline justify-between flex-wrap gap-2 mb-4">
           <span className="text-3xl font-bold text-gray-900">{fmt(displayPrice)}</span>
@@ -127,7 +128,7 @@ function CtaBlock({
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
         <Button
           onClick={onClick}
-          disabled={artwork.busy}
+          disabled={artwork.busy || displayPrice == null || !Number.isSafeInteger(quantity) || quantity < 1}
           size="lg"
           className="w-full min-h-[64px] !bg-lp-green hover:!bg-lp-green-dark text-white text-base sm:text-lg font-extrabold py-4 rounded-xl"
         >
@@ -193,8 +194,8 @@ function ConfiguratorOptions({
             type="number"
             aria-label="Quantity"
             min={minimumQuantity}
-            value={quantity}
-            onChange={e => setQuantity(Math.max(minimumQuantity, parseInt(e.target.value) || minimumQuantity))}
+            value={Number.isNaN(quantity) ? '' : quantity}
+            onChange={e => setQuantity(e.target.value === '' ? NaN : Number(e.target.value))}
             className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-lp-green/30 focus:border-lp-green"
           />
           <div className="border-t border-gray-100 mt-6" />
@@ -213,6 +214,7 @@ function ConfiguratorOptions({
               return { qty: i, label: String(typeof row.qty === 'number' ? row.qty.toLocaleString() : row.qty), note: row.note, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: 0, unitQuantity: typeof row.qty === 'number' ? row.qty : parseInt(row.qty, 10) || 1 }
             })}
           />
+          <label className="block mt-3 text-sm">Custom quantity<input aria-label="Custom quantity" type="number" min={minimumQuantity} step={1} value={selectedRowIdx === -1 ? (Number.isNaN(quantity) ? '' : quantity) : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === ''' ? NaN : Number(e.target.value)) }} className="block w-full border rounded-lg px-4 py-3" /></label>
           {pricingNote && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{pricingNote}</p>}
           {hasRush && (
             <label role="checkbox" aria-checked={isRush} tabIndex={0} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setIsRush(!isRush) } }} className={`mt-2 ${radioRow(isRush)}`} onClick={() => setIsRush(!isRush)}>
@@ -366,13 +368,13 @@ export default function ProductOrderPage({
   )
   const activePricingTable = matchedPricingRule?.pricingTable ?? pricingTable
   const activeRowIdx = Math.min(selectedRowIdx, Math.max((activePricingTable?.length ?? 1) - 1, 0))
-  const currentRow = activePricingTable?.[activeRowIdx]
+  const currentRow = selectedRowIdx === -1 ? activePricingTable?.find(row => typeof row.qty === 'number' && row.qty === quantity) : activePricingTable?.[activeRowIdx]
   const effectiveIsRush = isRush && Boolean(currentRow?.rushPrice)
   const unitPrice = currentRow
     ? effectiveIsRush && currentRow.rushPrice ? currentRow.rushPrice : currentRow.standardPrice
     : null
 
-  const displayPrice = unitPrice == null ? null : Math.round(unitPrice * 100) * (backdrop || (showQuantity && currentRow?.qty === 1) ? quantity : 1) / 100
+  const displayPrice = (showQuantity || selectedRowIdx === -1) && (!Number.isSafeInteger(quantity) || quantity < minimumQuantity) ? null : unitPrice == null ? null : Math.round(unitPrice * 100) * (backdrop || (showQuantity && currentRow?.qty === 1) ? quantity : 1) / 100
 
   const selectedOptionLabels = visibleGroups.map(group => ({
     group: group.label,
@@ -383,13 +385,14 @@ export default function ProductOrderPage({
       labels.some(label => option.group.toLowerCase().includes(label))
     )?.label ?? ''
 
-  const itemQty = showQuantity
+  const itemQty = showQuantity || selectedRowIdx === -1
       ? quantity
       : typeof currentRow?.qty === 'number'
         ? currentRow.qty
         : parseInt(String(currentRow?.qty ?? 1), 10) || 1
 
   const handleAddToCart = () => {
+    if (displayPrice == null || !Number.isFinite(displayPrice) || !Number.isSafeInteger(itemQty) || itemQty < minimumQuantity) return
     const material = getSelectedLabel(['material', 'stock', 'paper', 'seal']) || selectedOptionLabels[0]?.label || 'Standard'
     const finish = getSelectedLabel(['finish', 'hardware', 'coating', 'lamination']) || selectedOptionLabels[1]?.label || 'Standard'
     const size = getSelectedLabel(['size', 'dimension']) || 'Configured product'
