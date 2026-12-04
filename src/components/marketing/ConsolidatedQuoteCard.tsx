@@ -32,7 +32,7 @@ export default function ConsolidatedQuoteCard({
     : field.choices[0].value
 
   function requestQuote() {
-    if (artwork.busy || !Number.isInteger(Number(quantity)) || Number(quantity) < 1) return
+    if (artwork.busy || !Number.isSafeInteger(Number(quantity)) || Number(quantity) < 1) return
     const details = [
       product,
       ...(artwork.file ? [`Artwork: ${artwork.file.url}`, `File: ${artwork.file.name.slice(0, 200)}`] : []),
@@ -73,7 +73,7 @@ export default function ConsolidatedQuoteCard({
         </div>
         {variant.note && <p className="mt-4 text-xs text-gray-600">{variant.note}</p>}
         <ProductArtwork artwork={artwork} quote />
-        <button type="button" onClick={requestQuote} disabled={artwork.busy || !Number.isInteger(Number(quantity)) || Number(quantity) < 1} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-lp-green px-6 text-sm font-bold text-white hover:bg-lp-green-dark disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={requestQuote} disabled={artwork.busy || !Number.isSafeInteger(Number(quantity)) || Number(quantity) < 1} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-lp-green px-6 text-sm font-bold text-white hover:bg-lp-green-dark disabled:cursor-not-allowed disabled:opacity-50">
           Request a quote with these options
         </button>
         <p className="mt-2 text-xs text-gray-500">We&apos;ll confirm pricing and production timing before you order.</p>

@@ -27,7 +27,7 @@ const money = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
 export function calculateBannerPrice(c: BannerConfiguration) {
   const invalid = !c || !['vinyl', 'double-sided'].includes(c.kind) ||
     !Number.isFinite(c.width) || !Number.isFinite(c.height) || c.width < 12 || c.height <= 0 ||
-    !Number.isInteger(c.quantity) || c.quantity < 1 ||
+    !Number.isSafeInteger(c.quantity) || c.quantity < 1 ||
     !['24', 'corners', '12'].includes(c.grommets) || !['none', 'instead', 'with'].includes(c.pockets) ||
     ![2, 3, 4].includes(c.pocketSize) || !['hem', 'webbing', 'rings', 'rope'].includes(c.edge) ||
     !['standard', 'rush'].includes(c.turnaround) ||

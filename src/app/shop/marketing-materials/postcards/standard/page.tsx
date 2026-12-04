@@ -79,7 +79,8 @@ const included = [
 function Configurator() {
   const [size,   setSize]   = useState<Size>('4x6')
   const [stock,  setStock]  = useState<Stock>('standard')
-  const [qty,    setQty]    = useState<PrintQuantity>(100)
+  const [customQuantity, setCustomQuantity] = useState<string | null>(null)
+  const [qty,    setQty]    = useState<number>(100)
   const [finish, setFinish] = useState<Finish>('gloss')
   const [sides,  setSides]  = useState<Sides>('double')
   const router = useRouter()
@@ -99,7 +100,7 @@ function Configurator() {
   const [added, setAdded] = useState(false)
 
   const sizeLabel = SIZES.find(x => x.id === size)?.label ?? size
-  const price = printPriceTable(POSTCARDS_PRODUCT, sizeLabel)?.[qty] ?? null
+  const price = Number.isSafeInteger(qty) && qty > 0 ? printPriceTable(POSTCARDS_PRODUCT, sizeLabel)?.[qty as PrintQuantity] ?? null : null
   const fmt = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   const handleQuote = () => {
@@ -150,7 +151,7 @@ function Configurator() {
       {/* ── Quantity ── */}
       <div className="mb-6">
         <p className={sectionLabel}>Quantity</p>
-        <QuantityDropdown unit="card" value={qty} onSelect={q => setQty(q as PrintQuantity)} rows={PRINT_QUANTITIES.map(q => {
+        <QuantityDropdown unit="card" value={qty} showCustom={customQuantity !== null} customValue={customQuantity ?? ''} minCustom={1} stepCustom={1} onSelectCustom={() => { setCustomQuantity(''); setQty(0) }} onCustomChange={value => { setCustomQuantity(value); setQty(/^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : 0) }} onSelect={q => { setCustomQuantity(null); setQty(q) }} rows={PRINT_QUANTITIES.map(q => {
           const total = printPriceTable(POSTCARDS_PRODUCT, sizeLabel)?.[q] ?? 0
           const base = (printPriceTable(POSTCARDS_PRODUCT, sizeLabel)?.[PRINT_QUANTITIES[0]] ?? 0) / PRINT_QUANTITIES[0]
           return { qty: q, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: base > 0 ? Math.max(0, Math.round((1 - total / q / base) * 100)) : 0 }

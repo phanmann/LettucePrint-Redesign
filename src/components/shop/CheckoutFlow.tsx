@@ -95,7 +95,7 @@ export default function CheckoutFlow({ config }: { config: CheckoutFlowConfig })
   }
 
   const handleProceedToPayment = async () => {
-    if (!uploadedFile) return
+    if (!uploadedFile || !Number.isSafeInteger(config.qty) || config.qty < 1 || !Number.isSafeInteger(config.totalCents) || config.totalCents <= 0) return
     setFlowState('paying')
     try {
       const res = await fetch('/api/checkout', {

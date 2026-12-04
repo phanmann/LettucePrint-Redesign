@@ -227,7 +227,7 @@ export default function QuoteForm({ initialValues, lockService = false, allowArt
     if (step === 1) {
       if (!form.service) return false
       const fields = getProjectFields(form.service)
-      return fields.filter(f => f.required).every(f => !!form.projectDetails[f.key]?.trim())
+      return (!form.projectDetails.quantity || (/^[1-9]\d*$/.test(form.projectDetails.quantity) && Number.isSafeInteger(Number(form.projectDetails.quantity)))) && fields.filter(f => f.required).every(f => !!form.projectDetails[f.key]?.trim())
         && ((form.service !== 'Screen Printing' && form.service !== 'Embroidery' && (form.service !== 'DTG Printing' && form.service !== 'DTF Printing')) || !validateScreenprintDetails(form.projectDetails, form.service === 'Embroidery' ? 'thread' : (form.service === 'DTG Printing' || form.service === 'DTF Printing') ? 'none' : 'ink'))
     }
     if (step === 2) return !!form.timeline
@@ -236,6 +236,8 @@ export default function QuoteForm({ initialValues, lockService = false, allowArt
   }
 
   const handleSubmit = async () => {
+    const quantity = form.projectDetails.quantity
+    if (quantity && (!/^[1-9]\d*$/.test(quantity) || !Number.isSafeInteger(Number(quantity)))) { setError('Enter a positive whole-number quantity.'); return }
     setSubmitting(true)
     setError('')
     try {
