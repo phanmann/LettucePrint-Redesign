@@ -41,7 +41,7 @@ export default function MylarBagsPage() {
   return (
     <>
       <Navbar />
-      <main className="product-quote-layout">
+      <main className="product-quote-layout packaging-quote-boundary">
         <section className="product-quote-hero bg-white pb-20 pt-[calc(72px+4rem)] border-b border-gray-100">
           <div className="product-quote-hero-grid mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start lg:gap-16 lg:px-8">
             <div className="product-quote-intro">
