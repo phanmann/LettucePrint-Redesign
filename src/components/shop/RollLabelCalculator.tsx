@@ -81,6 +81,7 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
+    if (!Number.isSafeInteger(quantity) || quantity < 50) return
     if (!price) return
     const sizeLabel = isCustomSize ? `${cw}" × ${ch}"` : (preset?.label ?? '')
     addItem({
@@ -201,10 +202,10 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
             showCustom={showCustomQty}
             customValue={customQty}
             onSelect={qty => { setQuantity(qty); setShowCustomQty(false) }}
-            onSelectCustom={() => setShowCustomQty(true)}
+            onSelectCustom={() => { setShowCustomQty(true); setQuantity(0); setCustomQty('') }}
             onCustomChange={val => {
               setCustomQty(val)
-              const n = parseInt(val)
+              const n = /^\d+$/.test(val) && Number.isSafeInteger(Number(val)) ? Number(val) : 0
               setQuantity(n)
             }}
             minCustom={ROLL_LABEL_LIMITS.minQuantity}
@@ -238,7 +239,7 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
           <div className="flex gap-2">
             <Button
               onClick={handleOrder}
-              disabled={artwork.busy || labelDirection.applicationMethod === 'machine' && !labelDirection.unwindEdge}
+              disabled={quantity < 50 || artwork.busy || labelDirection.applicationMethod === 'machine' && !labelDirection.unwindEdge}
               size="lg"
               variant={purchaseCtaStyle === 'outline' ? 'secondary' : 'primary'}
               className={`flex-1 text-base font-semibold py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed ${

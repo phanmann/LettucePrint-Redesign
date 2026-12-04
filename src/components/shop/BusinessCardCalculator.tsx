@@ -47,6 +47,7 @@ export default function BusinessCardCalculator({ productName }: Props) {
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
+    if (!Number.isSafeInteger(quantity) || quantity < 50) return
     addItem({
       product: productName,
       size: '3.5" × 2"',
@@ -130,11 +131,11 @@ export default function BusinessCardCalculator({ productName }: Props) {
           showCustom={showCustomQty}
           customValue={customQty}
           onSelect={qty => { setQuantity(qty); setShowCustomQty(false) }}
-          onSelectCustom={() => setShowCustomQty(true)}
+          onSelectCustom={() => { setShowCustomQty(true); setQuantity(0); setCustomQty('') }}
           onCustomChange={val => {
             setCustomQty(val)
-            const n = parseInt(val)
-            if (n >= 50) setQuantity(n)
+            const n = /^\d+$/.test(val) && Number.isSafeInteger(Number(val)) ? Number(val) : 0
+            setQuantity(n >= 50 ? n : 0)
           }}
           minCustom={50}
           stepCustom={50}
@@ -151,7 +152,7 @@ export default function BusinessCardCalculator({ productName }: Props) {
         <p className="text-sm text-gray-500 pb-1">{unitPriceLabel(price.totalCents, quantity, 'card')}</p>
       </div>
       <div className="flex gap-2">
-        <Button disabled={artwork.busy || quantity > 1000} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
+        <Button disabled={quantity < 50 || artwork.busy || quantity > 1000} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
           {added ? '✓ Added to cart' : 'Add to cart'}
         </Button>
         <Button onClick={() => router.push('/cart')} size="lg" variant="secondary" className="px-4 py-4 rounded-xl border-gray-300 text-gray-700 hover:border-lp-green hover:text-lp-green">
