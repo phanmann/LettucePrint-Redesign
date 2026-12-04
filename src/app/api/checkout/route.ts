@@ -120,7 +120,9 @@ function authoritativeStickerPrice(item: {
 }): number | null {
   const rush = item.rush === '48hr' || item.rush === '24hr' ? item.rush : 'standard'
 
-  const allowedMaterials = STICKER_PRODUCT_MATERIALS[item.product]
+  const allowedMaterials = Object.hasOwn(STICKER_PRODUCT_MATERIALS, item.product)
+    ? STICKER_PRODUCT_MATERIALS[item.product]
+    : undefined
   if (allowedMaterials) {
     const { width, height } = parseDimensions(item.size)
     if (!(allowedMaterials as string[]).includes(item.material)) {
