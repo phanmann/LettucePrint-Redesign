@@ -201,6 +201,39 @@ function ConfiguratorOptions({
         </div>
       )}
 
+      {/* Qty selector — tiered pricing */}
+      {hasQtyTiers && (
+        <div className="mb-6">
+          <p className={sectionLabel}>Quantity</p>
+          <QuantityDropdown
+            value={selectedRowIdx}
+            onSelect={setSelectedRowIdx}
+            rows={pricingTable!.map((row, i) => {
+              const total = isRush && row.rushPrice ? row.rushPrice : row.standardPrice
+              return { qty: i, label: String(typeof row.qty === 'number' ? row.qty.toLocaleString() : row.qty), note: row.note, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: 0, unitQuantity: typeof row.qty === 'number' ? row.qty : parseInt(row.qty, 10) || 1 }
+            })}
+          />
+          {pricingNote && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{pricingNote}</p>}
+          {hasRush && (
+            <label role="checkbox" aria-checked={isRush} tabIndex={0} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setIsRush(!isRush) } }} className={`mt-2 ${radioRow(isRush)}`} onClick={() => setIsRush(!isRush)}>
+              <div className={radioCircle(isRush)} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <Zap size={13} className={isRush ? 'text-amber-500' : 'text-gray-400'} />
+                  <p className="text-sm font-bold text-gray-900">Rush production</p>
+                  <span className="text-xs font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">Next day</span>
+                </div>
+                <p className="text-xs font-normal leading-relaxed text-gray-500 mt-1">
+                  {currentRow?.rushPrice
+                    ? `Add ${fmt(currentRow.rushPrice - currentRow.standardPrice)} — total ${fmt(currentRow.rushPrice)}`
+                    : 'Price on request'}
+                </p>
+              </div>
+            </label>
+          )}
+          <div className="border-t border-gray-100 mt-6 mb-0" />
+        </div>
+      )}
       {/* Option groups */}
       {optionGroups.map((group, i) => (
         <div key={group.label}>
@@ -243,39 +276,7 @@ function ConfiguratorOptions({
         </div>
       ))}
 
-      {/* Qty selector — tiered pricing */}
-      {hasQtyTiers && (
-        <div className="mb-6">
-          <p className={sectionLabel}>Quantity</p>
-          <QuantityDropdown
-            value={selectedRowIdx}
-            onSelect={setSelectedRowIdx}
-            rows={pricingTable!.map((row, i) => {
-              const total = isRush && row.rushPrice ? row.rushPrice : row.standardPrice
-              return { qty: i, label: String(typeof row.qty === 'number' ? row.qty.toLocaleString() : row.qty), note: row.note, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: 0, unitQuantity: typeof row.qty === 'number' ? row.qty : parseInt(row.qty, 10) || 1 }
-            })}
-          />
-          {pricingNote && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{pricingNote}</p>}
-          {hasRush && (
-            <label role="checkbox" aria-checked={isRush} tabIndex={0} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setIsRush(!isRush) } }} className={`mt-2 ${radioRow(isRush)}`} onClick={() => setIsRush(!isRush)}>
-              <div className={radioCircle(isRush)} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <Zap size={13} className={isRush ? 'text-amber-500' : 'text-gray-400'} />
-                  <p className="text-sm font-bold text-gray-900">Rush production</p>
-                  <span className="text-xs font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full">Next day</span>
-                </div>
-                <p className="text-xs font-normal leading-relaxed text-gray-500 mt-1">
-                  {currentRow?.rushPrice
-                    ? `Add ${fmt(currentRow.rushPrice - currentRow.standardPrice)} — total ${fmt(currentRow.rushPrice)}`
-                    : 'Price on request'}
-                </p>
-              </div>
-            </label>
-          )}
-          <div className="border-t border-gray-100 mt-6 mb-0" />
-        </div>
-      )}
+
 
       {/* Single-unit rush toggle */}
       {pricingTable && pricingTable.length === 1 && hasRush && (
