@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { unitPriceLabel } from '@/lib/unit-price'
 import {
   Upload, CheckCircle, AlertCircle, Loader2,
   FileText, RefreshCw, Eye, ArrowRight,
@@ -350,6 +351,7 @@ export default function CheckoutFlow({ config }: { config: CheckoutFlowConfig })
           {[
             { label: 'Product',    value: config.product },
             { label: 'Quantity',   value: config.qty.toLocaleString() },
+            { label: 'Unit price', value: unitPriceLabel(config.totalCents, config.qty) },
             { label: 'Size',       value: SIZE_LABELS[config.size] ?? config.size },
             { label: 'Material',   value: MATERIAL_LABELS[config.material] ?? config.material },
             { label: 'Finish',     value: FINISH_LABELS[config.finish] ?? config.finish },
