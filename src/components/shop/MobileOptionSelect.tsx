@@ -11,8 +11,9 @@ interface Option<T extends string | number> {
 
 /** Compact mobile alternative to option cards; shares the caller's state. */
 export default function MobileOptionSelect<T extends string | number>({
-  label, value, options, onChange, placeholder = 'Select an option', invalid = false, describedBy,
+  desktop = false, label, value, options, onChange, placeholder = 'Select an option', invalid = false, describedBy,
 }: {
+  desktop?: boolean
   label: string
   value: T | ''
   options: readonly Option<T>[]
@@ -29,7 +30,7 @@ export default function MobileOptionSelect<T extends string | number>({
   const descriptionIds = [helpText ? `${id}-help` : '', describedBy].filter(Boolean).join(' ') || undefined
 
   return (
-    <div className="min-w-0 md:hidden" data-mobile-option>
+    <div className={desktop ? "min-w-0" : "min-w-0 md:hidden"} data-mobile-option>
       {options.length === 1 ? (
         <p className="text-sm font-medium text-gray-900">{optionLabel(options[0])}</p>
       ) : (

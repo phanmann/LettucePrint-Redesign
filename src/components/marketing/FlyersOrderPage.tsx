@@ -11,7 +11,6 @@ export default function FlyersOrderPage({ initialSize = FLAT_SHEET_SIZES[0] }: {
   const [size, setSize] = useState(initialSize)
   const half = size === HALF
   return <ProductOrderPage
-    key={half ? 'half' : 'priced'}
     captureConfiguration
     name="Flyers"
     cartProductName={half ? 'Half Page Flyers' : FLYERS_PRODUCT}

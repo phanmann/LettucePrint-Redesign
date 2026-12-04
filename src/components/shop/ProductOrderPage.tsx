@@ -190,14 +190,19 @@ function ConfiguratorOptions({
       {showQuantity && (
         <div className="mb-6">
           <p className={sectionLabel}>Quantity</p>
+          <select aria-label="Quantity" value={[100, 250, 500, 1000, 2500, 5000].includes(quantity) ? quantity : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(Number(e.target.value)) }} className="w-full border rounded-lg px-4 py-3">
+            <option value="" disabled>Custom quantity</option>
+            {[100, 250, 500, 1000, 2500, 5000].filter(value => value >= minimumQuantity).map(value => <option key={value} value={value}>{value.toLocaleString()} — Quote required</option>)}
+          </select>
+          <label className="block mt-3 text-sm">Custom quantity
           <input
             type="number"
-            aria-label="Quantity"
+            aria-label="Custom quantity"
             min={minimumQuantity}
             value={Number.isNaN(quantity) ? '' : quantity}
-            onChange={e => setQuantity(e.target.value === '' ? NaN : Number(e.target.value))}
+            onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === '' ? NaN : Number(e.target.value)) }}
             className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-lp-green/30 focus:border-lp-green"
-          />
+          /></label>
           <div className="border-t border-gray-100 mt-6" />
         </div>
       )}
@@ -241,8 +246,8 @@ function ConfiguratorOptions({
         <div key={group.label}>
           <div className="mb-6">
             <p className={sectionLabel}>{group.label}</p>
-            <MobileOptionSelect label={group.label} value={selections[group.label] ?? ''} onChange={value => setSelections({ ...selections, [group.label]: value })} options={group.options.map(option => ({ value: option.id, label: option.label, description: option.description, badge: option.badge }))} />
-            <div className="hidden md:grid grid-cols-2 gap-2" data-option-grid>
+            <MobileOptionSelect desktop={group.label === 'Size'} label={group.label} value={selections[group.label] ?? ''} onChange={value => setSelections({ ...selections, [group.label]: value })} options={group.options.map(option => ({ value: option.id, label: option.label, description: option.description, badge: option.badge }))} />
+            <div className={group.label === 'Size' ? 'hidden' : 'hidden md:grid grid-cols-2 gap-2'} data-option-grid>
               {group.options.map(opt => (
                 <label
                   key={opt.id}
@@ -350,9 +355,15 @@ export default function ProductOrderPage({
   const { addItem, artwork } = order
 
   // ── Lifted configurator state ──────────────────────────────────────────────
-  const [selections, setSelections] = useState<Record<string, string>>(() =>
+  const [storedSelections, setSelections] = useState<Record<string, string>>(() =>
     Object.fromEntries(optionGroups.map(g => [g.label, initialSelections?.[g.label] ?? g.options[0].id]))
   )
+  // Reconcile changing per-size groups without remounting quantity state.
+  const selections = Object.fromEntries(optionGroups.map(group => [
+    group.label,
+    group.options.some(option => option.id === storedSelections[group.label])
+      ? storedSelections[group.label] : group.options[0].id,
+  ]))
   const updateSelections = (next: Record<string, string>) => {
     setSelections(next)
     if (next.Size !== selections.Size) onSizeChange?.(next.Size)

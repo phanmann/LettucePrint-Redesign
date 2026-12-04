@@ -11,7 +11,6 @@ export default function TriFoldOrderPage({ initialSize = FLAT_SHEET_SIZES[0] }: 
   const [size, setSize] = useState(initialSize)
   const legal = size === LEGAL
   return <ProductOrderPage
-    key={legal ? 'legal' : 'priced'}
     captureConfiguration
     name="Tri-Fold Brochure"
     cartProductName={legal ? 'Tri-Fold Brochure - Legal' : TRI_FOLD_PRODUCT}
