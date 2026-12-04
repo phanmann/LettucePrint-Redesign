@@ -60,5 +60,5 @@ export function getRelatedProducts(currentPath: string, preferred: string[] = []
   return unique.flatMap(href => {
     const product = recommendationProducts.find(p => p.href === href);
     return product ? [product] : [];
-  }).slice(0, 4);
+  }).slice(0, 8);
 }

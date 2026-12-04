@@ -115,9 +115,10 @@ export default function TypeProductPage({
                   Request a custom quote <ArrowRight size={14} />
                 </Link>
               </div>
-              <div className="product-order-related"><RelatedProducts currentPath={path} preferred={related.map(product => product.href)} /></div>
+
             </div>
           </div>
+          <div className="product-order-related"><RelatedProducts currentPath={path} preferred={related.map(product => product.href)} /></div>
         </div>
 
         <JsonLd data={productJsonLd({ name, description: metaDescription, path })} />

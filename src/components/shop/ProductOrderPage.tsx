@@ -625,9 +625,10 @@ export default function ProductOrderPage({
                   Request a custom quote <ArrowRight size={14} />
                 </Link>
               </div>
-              <div className="product-order-related"><RelatedProducts currentPath={pathname} preferred={relatedProducts.map(product => product.href)} /></div>
+
             </div>
           </div>
+          <div className="product-order-related"><RelatedProducts currentPath={pathname} preferred={relatedProducts.map(product => product.href)} /></div>
         </div>
         <JsonLd data={productJsonLd({ name, description: tagline, path: pathname, lowPrice: [...(pricingTable ?? []), ...(pricingRules ?? []).flatMap(r => r.pricingTable)].reduce<number | undefined>((min, row) => (min === undefined || row.standardPrice < min ? row.standardPrice : min), undefined) })} />
       </main>

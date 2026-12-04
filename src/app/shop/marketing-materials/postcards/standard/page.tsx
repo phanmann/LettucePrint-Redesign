@@ -335,9 +335,10 @@ export default function PostcardsPage() {
 
               <FaqSection faqs={postcardFaqs} />
 
-              <div className="product-order-related"><RelatedProducts currentPath="/shop/marketing-materials/postcards/standard" /></div>
+
             </div>
           </div>
+          <div className="product-order-related"><RelatedProducts currentPath="/shop/marketing-materials/postcards/standard" /></div>
         </div>
       </main>
       <OrderShortcut /><Footer />

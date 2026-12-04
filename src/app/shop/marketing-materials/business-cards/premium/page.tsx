@@ -153,9 +153,10 @@ export default function PremiumBusinessCardsPage() {
                   See Standard Business Cards <ArrowRight size={14} />
                 </Link>
               </div>
-              <div className="product-order-related"><RelatedProducts currentPath="/shop/marketing-materials/business-cards/premium" /></div>
+
             </div>
           </div>
+          <div className="product-order-related"><RelatedProducts currentPath="/shop/marketing-materials/business-cards/premium" /></div>
         </div>
       </main>
       <OrderShortcut /><Footer />

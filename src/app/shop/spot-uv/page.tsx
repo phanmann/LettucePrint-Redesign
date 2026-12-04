@@ -206,9 +206,10 @@ export default function SpotUVPage() {
                   Request a custom quote <ArrowRight size={14} />
                 </Link>
               </div>
-              <div className="product-order-related"><RelatedProducts currentPath="/shop/spot-uv" /></div>
+
             </div>
           </div>
+          <div className="product-order-related"><RelatedProducts currentPath="/shop/spot-uv" /></div>
         </div>
       </main>
       <OrderShortcut /><Footer />
