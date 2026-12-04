@@ -1,3 +1,4 @@
+import RelatedProducts from '@/components/shop/RelatedProducts'
 import OrderShortcut from '@/components/shop/OrderShortcut'
 import FaqSection from '@/components/seo/FaqSection'
 import { customPackagingFaqs } from '@/lib/department-product-faqs'
@@ -75,6 +76,7 @@ export default function CustomPackagingPage() {
             </Link>
           </div>
         </section>
+        <div className="max-w-7xl mx-auto px-4 pb-16 sm:px-6 lg:px-8"><RelatedProducts currentPath="/shop/packaging/custom-packaging" /></div>
       </main>
       <OrderShortcut label="Request quote" /><Footer />
     </>

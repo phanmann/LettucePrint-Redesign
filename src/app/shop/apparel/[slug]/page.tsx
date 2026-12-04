@@ -1,3 +1,4 @@
+import RelatedProducts from '@/components/shop/RelatedProducts'
 import OrderShortcut from '@/components/shop/OrderShortcut'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -166,6 +167,7 @@ export default async function ApparelServicePage({ params }: { params: Promise<{
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"><FaqSection faqs={SERVICE_FAQS[service.slug] ?? []} /></div>
         </section>
         <JsonLd data={productJsonLd({ name: service.title, description: service.description, path: `/shop/apparel/${service.slug}` })} />
+        <div className="max-w-7xl mx-auto px-4 pb-16 sm:px-6 lg:px-8"><RelatedProducts currentPath={`/shop/apparel/${service.slug}`} /></div>
       </main>
       <OrderShortcut label="Request quote" /><Footer />
     </>

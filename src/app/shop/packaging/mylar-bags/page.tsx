@@ -1,3 +1,4 @@
+import RelatedProducts from '@/components/shop/RelatedProducts'
 'use client'
 
 import FaqSection from '@/components/seo/FaqSection'
@@ -67,6 +68,7 @@ export default function MylarBagsPage() {
             <Link href="/get-quote"><Button size="lg">Talk to Us</Button></Link>
           </div>
         </section>
+        <div className="max-w-7xl mx-auto px-4 pb-16 sm:px-6 lg:px-8"><RelatedProducts currentPath="/shop/packaging/mylar-bags" /></div>
       </main>
       <OrderShortcut label="Request quote" /><Footer />
     </>
