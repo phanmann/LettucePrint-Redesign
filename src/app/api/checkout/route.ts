@@ -64,6 +64,17 @@ interface CartCheckoutBody {
 
 class InvalidCheckoutConfigurationError extends Error {}
 
+// Only server-resolved amounts may reach Stripe; never use a browser price fallback.
+function requireServerPrice(price: number | null | undefined): number {
+  if (price == null) {
+    throw new InvalidCheckoutConfigurationError('Online checkout is not available for this product. Please request a quote.')
+  }
+  if (!Number.isSafeInteger(price) || price <= 0) {
+    throw new InvalidCheckoutConfigurationError('Invalid server price')
+  }
+  return price
+}
+
 function rollLabelDirectionForItem(item: CartItemBody): RollLabelDirection | null {
   if (!['Custom Roll Labels', 'Roll Labels'].includes(item.product)) return null
 
@@ -200,7 +211,7 @@ export async function POST(req: NextRequest) {
           throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
         }
         const rollLabelDirection = rollLabelDirectionForItem(item)
-        const unitAmount = secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? item.totalCents
+        const unitAmount = requireServerPrice(secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice)
         const productionLabel = securePrintPrice !== null
           ? 'Standard production: 5–7 business days after proof approval'
           : secureTentPrice?.productionLabel ?? (secureRollLabelPrice !== null || secureMylarPrice !== null
@@ -283,7 +294,7 @@ export async function POST(req: NextRequest) {
       // ── Legacy single-item checkout ───────────────────────────────────────
       const {
         size, quantity, material, finish, rush,
-        productName, overridePriceCents, artworkUrl, artworkFilename,
+        productName, artworkUrl, artworkFilename,
       } = body
 
       if (isTentItem({ product: productName })) {
@@ -294,9 +305,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Please configure your banner and request a quote for UPS shipping.', code: 'BANNER_UPS_UNAVAILABLE' }, { status: 503 })
       }
 
-      if (!overridePriceCents) {
-        return NextResponse.json({ error: 'overridePriceCents required' }, { status: 400 })
-      }
 
       const secureStickerPrice = authoritativeStickerPrice({
         product: productName,
@@ -331,7 +339,7 @@ export async function POST(req: NextRequest) {
       } catch (error) {
         throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
       }
-      const unitAmount = secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? overridePriceCents
+      const unitAmount = requireServerPrice(secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice)
       const productionLabel = securePrintPrice !== null
         ? 'Standard production: 5–7 business days after proof approval'
         : secureRollLabelPrice !== null || secureMylarPrice !== null
