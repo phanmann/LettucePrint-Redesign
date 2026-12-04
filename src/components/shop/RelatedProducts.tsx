@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import ProductPreviewImage from '@/components/shop/ProductPreviewImage'
@@ -13,10 +13,35 @@ export default function RelatedProducts({ currentPath, preferred = [] }: { curre
     if (el) el.scrollBy({ left: direction * el.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
   const products = getRelatedProducts(currentPath, preferred)
+  const productKey = products.map((product) => product.href).join('|')
+  const [canScrollPrevious, setCanScrollPrevious] = useState(false)
+  const [canScrollNext, setCanScrollNext] = useState(false)
+
+  useEffect(() => {
+    const el = track.current
+    if (!el) return
+    const updateBoundaries = () => {
+      // Allow for fractional pixels at snap points and responsive widths.
+      setCanScrollPrevious(el.scrollLeft > 1)
+      setCanScrollNext(el.scrollWidth - el.clientWidth - el.scrollLeft > 1)
+    }
+    const observer = new ResizeObserver(updateBoundaries)
+    observer.observe(el)
+    for (const child of el.children) observer.observe(child)
+    el.addEventListener('scroll', updateBoundaries, { passive: true })
+    window.addEventListener('resize', updateBoundaries)
+    updateBoundaries()
+    return () => {
+      observer.disconnect()
+      el.removeEventListener('scroll', updateBoundaries)
+      window.removeEventListener('resize', updateBoundaries)
+    }
+  }, [productKey])
+
   return <section aria-label="You might also want" className="mt-20 pt-12 border-t border-gray-100">
     <h2 className="text-h2 font-semibold text-gray-900 mb-8">You might also want</h2>
     <div className="relative px-4 sm:px-6">
-      <button type="button" aria-label="Previous recommended products" onClick={() => scroll(-1)} className="absolute -left-3 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-300 bg-white text-lp-green focus-visible:outline-2"><ArrowRight size={18} className="rotate-180" /></button>
+      <button type="button" aria-label="Previous recommended products" disabled={!canScrollPrevious} onClick={() => scroll(-1)} className="absolute -left-3 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-300 bg-white text-lp-green focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:text-gray-400"><ArrowRight size={18} className="rotate-180" /></button>
       <div ref={track} tabIndex={0} aria-label="Recommended products" className="flex gap-3 lg:gap-6 overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {products.map((product) => (
             <Link
@@ -60,7 +85,7 @@ export default function RelatedProducts({ currentPath, preferred = [] }: { curre
             </Link>
           ))}
       </div>
-      <button type="button" aria-label="Next recommended products" onClick={() => scroll(1)} className="absolute -right-3 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-300 bg-white text-lp-green focus-visible:outline-2"><ArrowRight size={18} /></button>
+      <button type="button" aria-label="Next recommended products" disabled={!canScrollNext} onClick={() => scroll(1)} className="absolute -right-3 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-gray-300 bg-white text-lp-green focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:text-gray-400"><ArrowRight size={18} /></button>
     </div>
   </section>
 }
