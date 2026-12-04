@@ -214,7 +214,7 @@ function ConfiguratorOptions({
               return { qty: i, label: String(typeof row.qty === 'number' ? row.qty.toLocaleString() : row.qty), note: row.note, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: 0, unitQuantity: typeof row.qty === 'number' ? row.qty : parseInt(row.qty, 10) || 1 }
             })}
           />
-          <label className="block mt-3 text-sm">Custom quantity<input aria-label="Custom quantity" type="number" min={minimumQuantity} step={1} value={selectedRowIdx === -1 ? (Number.isNaN(quantity) ? '' : quantity) : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === ''' ? NaN : Number(e.target.value)) }} className="block w-full border rounded-lg px-4 py-3" /></label>
+          <label className="block mt-3 text-sm">Custom quantity<input aria-label="Custom quantity" type="number" min={minimumQuantity} step={1} value={selectedRowIdx === -1 ? (Number.isNaN(quantity) ? '' : quantity) : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === '' ? NaN : Number(e.target.value)) }} className="block w-full border rounded-lg px-4 py-3" /></label>
           {pricingNote && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{pricingNote}</p>}
           {hasRush && (
             <label role="checkbox" aria-checked={isRush} tabIndex={0} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setIsRush(!isRush) } }} className={`mt-2 ${radioRow(isRush)}`} onClick={() => setIsRush(!isRush)}>
