@@ -1,3 +1,4 @@
+import { authoritativeBusinessCardPrice } from '@/lib/business-card-checkout'
 import { authoritativeTentPrice, isTentItem } from '@/lib/tent-pricing'
 import { authoritativeBannerPrice } from '@/lib/banner-checkout'
 import type { BannerConfiguration } from '@/lib/banner-pricing'
@@ -210,8 +211,20 @@ export async function POST(req: NextRequest) {
         } catch (error) {
           throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
         }
+        let secureCardPrice: number | null
+        try {
+          secureCardPrice = authoritativeBusinessCardPrice(item)
+        } catch (error) {
+          throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid business card configuration')
+        }
         const rollLabelDirection = rollLabelDirectionForItem(item)
-        const unitAmount = requireServerPrice(secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice)
+        let secureCardPrice: number | null
+      try {
+        secureCardPrice = authoritativeBusinessCardPrice({ product: productName, size, qty: quantity, material, finish, rush })
+      } catch (error) {
+        throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid business card configuration')
+      }
+      const unitAmount = requireServerPrice(secureTentPrice?.totalCents ?? secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? secureCardPrice)
         const productionLabel = securePrintPrice !== null
           ? 'Standard production: 5–7 business days after proof approval'
           : secureTentPrice?.productionLabel ?? (secureRollLabelPrice !== null || secureMylarPrice !== null
@@ -339,7 +352,7 @@ export async function POST(req: NextRequest) {
       } catch (error) {
         throw new InvalidCheckoutConfigurationError(error instanceof Error ? error.message : 'Invalid print configuration')
       }
-      const unitAmount = requireServerPrice(secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice)
+      const unitAmount = requireServerPrice(secureStickerPrice ?? secureRollLabelPrice ?? secureMylarPrice ?? securePrintPrice ?? secureCardPrice)
       const productionLabel = securePrintPrice !== null
         ? 'Standard production: 5–7 business days after proof approval'
         : secureRollLabelPrice !== null || secureMylarPrice !== null
