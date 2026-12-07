@@ -217,7 +217,7 @@ function ConfiguratorOptions({
             showCustom={selectedRowIdx === -1}
             customValue={Number.isNaN(quantity) ? "" : String(quantity)}
             onSelectCustom={() => setSelectedRowIdx(-1)}
-            onCustomChange={value => setQuantity(value === "" ? NaN : Number(value))}
+            onCustomChange={value => setQuantity(/^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : NaN)}
             onSelect={setSelectedRowIdx}
             rows={pricingTable!.map((row, i) => {
               const total = isRush && row.rushPrice ? row.rushPrice : row.standardPrice
