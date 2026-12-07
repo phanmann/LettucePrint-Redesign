@@ -167,7 +167,6 @@ function ConfiguratorOptions({
   quantity,
   setQuantity,
   minimumQuantity = 1,
-  signageQuantity = false,
 }: {
   optionGroups: OptionGroup[]
   pricingTable?: PricingRow[]
@@ -194,14 +193,10 @@ function ConfiguratorOptions({
       {showQuantity && (
         <div className="mb-6">
           <p className={sectionLabel}>Quantity</p>
-          {!signageQuantity && <select aria-label="Quantity" value={[100, 250, 500, 1000, 2500, 5000].includes(quantity) ? quantity : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(Number(e.target.value)) }} className="w-full border rounded-lg px-4 py-3">
-            <option value="" disabled>Custom quantity</option>
-            {[100, 250, 500, 1000, 2500, 5000].filter(value => value >= minimumQuantity).map(value => <option key={value} value={value}>{value.toLocaleString()} — Quote required</option>)}
-          </select>}
-          <label className={signageQuantity ? "block text-sm" : "block mt-3 text-sm"}>{!signageQuantity && 'Custom quantity'}
+          <label className="block text-sm">
           <input
             type="number"
-            aria-label={signageQuantity ? "Quantity" : "Custom quantity"}
+            aria-label="Quantity"
             step={1}
             min={minimumQuantity}
             value={Number.isNaN(quantity) ? '' : quantity}
@@ -218,13 +213,17 @@ function ConfiguratorOptions({
           <p className={sectionLabel}>Quantity</p>
           <QuantityDropdown
             value={selectedRowIdx}
+            minCustom={minimumQuantity}
+            showCustom={selectedRowIdx === -1}
+            customValue={Number.isNaN(quantity) ? "" : String(quantity)}
+            onSelectCustom={() => setSelectedRowIdx(-1)}
+            onCustomChange={value => setQuantity(value === "" ? NaN : Number(value))}
             onSelect={setSelectedRowIdx}
             rows={pricingTable!.map((row, i) => {
               const total = isRush && row.rushPrice ? row.rushPrice : row.standardPrice
               return { qty: i, label: String(typeof row.qty === 'number' ? row.qty.toLocaleString() : row.qty), note: row.note, totalCents: Math.round(total * 100), totalFmt: fmt(total), save: 0, unitQuantity: typeof row.qty === 'number' ? row.qty : parseInt(row.qty, 10) || 1 }
             })}
           />
-          <label className="block mt-3 text-sm">Custom quantity<input aria-label="Custom quantity" type="number" min={minimumQuantity} step={1} value={selectedRowIdx === -1 ? (Number.isNaN(quantity) ? '' : quantity) : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === '' ? NaN : Number(e.target.value)) }} className="block w-full border rounded-lg px-4 py-3" /></label>
           {pricingNote && <p className="text-xs text-gray-500 mt-2 leading-relaxed">{pricingNote}</p>}
           {hasRush && (
             <label role="checkbox" aria-checked={isRush} tabIndex={0} onKeyDown={e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); setIsRush(!isRush) } }} className={`mt-2 ${radioRow(isRush)}`} onClick={() => setIsRush(!isRush)}>
