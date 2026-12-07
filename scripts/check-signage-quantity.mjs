@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { selectQuantityRow } from '../src/lib/signage-quantity.ts'
-for (const rate of [149, 89, 59, 394.99]) {
+for (const [rate, totals] of [[149,[14900,29800,59600,134100]], [89,[8900,17800,35600,80100]], [59,[5900,11800,23600,53100]], [394.99,[39499,78998,157996,355491]]]) {
  const rows = [{qty:1, standardPrice:rate, rushPrice:rate+20}]
  for (const qty of [1,2,4,9]) {
-  const row = selectQuantityRow(rows,-1,0,qty,true)!
+  const row = selectQuantityRow(rows,-1,0,qty,true)
   assert.equal(row,rows[0])
-  assert.equal(Math.round(row.standardPrice*100)*qty, Math.round(rate*100)*qty)
+  assert.equal(Math.round(row.standardPrice*100)*qty, totals[[1,2,4,9].indexOf(qty)])
   assert.equal(Math.round(row.rushPrice*100)*qty, (Math.round(rate*100)+2000)*qty)
  }
 }
