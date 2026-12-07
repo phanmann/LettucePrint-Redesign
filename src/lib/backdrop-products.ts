@@ -219,7 +219,7 @@ export const backdropProducts: Record<string, ProductOrderPageProps> = {
     "pricingTable": [
       {
         "qty": 1,
-        "standardPrice": 349,
+        "standardPrice": 394.99,
         "rushPrice": 488.6
       }
     ],
@@ -232,7 +232,7 @@ export const backdropProducts: Record<string, ProductOrderPageProps> = {
         "pricingTable": [
           {
             "qty": 1,
-            "standardPrice": 349,
+            "standardPrice": 394.99,
             "rushPrice": 488.6
           }
         ]
