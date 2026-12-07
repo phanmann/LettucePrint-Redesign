@@ -167,6 +167,7 @@ function ConfiguratorOptions({
   quantity,
   setQuantity,
   minimumQuantity = 1,
+  signageQuantity = false,
 }: {
   optionGroups: OptionGroup[]
   pricingTable?: PricingRow[]
@@ -193,7 +194,9 @@ function ConfiguratorOptions({
       {showQuantity && (
         <div className="mb-6">
           <p className={sectionLabel}>Quantity</p>
-          <label className="block text-sm">
+          {!signageQuantity ? <select aria-label="Quantity" value={quantity} onChange={e => { setSelectedRowIdx(-1); setQuantity(Number(e.target.value)) }} className="w-full border rounded-lg px-4 py-3">
+            {Array.from(new Set([minimumQuantity, 100, 250, 500, 1000, 2500, 5000])).filter(value => value >= minimumQuantity).sort((a,b) => a-b).map(value => <option key={value} value={value}>{value.toLocaleString()} — Quote required</option>)}
+          </select> : <label className="block text-sm">
           <input
             type="number"
             aria-label="Quantity"
@@ -202,7 +205,7 @@ function ConfiguratorOptions({
             value={Number.isNaN(quantity) ? '' : quantity}
             onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === '' ? NaN : Number(e.target.value)) }}
             className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm font-medium text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-lp-green/30 focus:border-lp-green"
-          /></label>
+          /></label>}
           <div className="border-t border-gray-100 mt-6" />
         </div>
       )}
