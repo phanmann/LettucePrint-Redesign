@@ -165,6 +165,7 @@ function ConfiguratorOptions({
   quantity,
   setQuantity,
   minimumQuantity = 1,
+  signageQuantity = false,
 }: {
   optionGroups: OptionGroup[]
   pricingTable?: PricingRow[]
@@ -179,6 +180,7 @@ function ConfiguratorOptions({
   quantity: number
   setQuantity: (n: number) => void
   minimumQuantity?: number
+  signageQuantity?: boolean
 }) {
   const hasQtyTiers = pricingTable && pricingTable.length > 1
   const currentRow = pricingTable?.[selectedRowIdx]
@@ -190,14 +192,15 @@ function ConfiguratorOptions({
       {showQuantity && (
         <div className="mb-6">
           <p className={sectionLabel}>Quantity</p>
-          <select aria-label="Quantity" value={[100, 250, 500, 1000, 2500, 5000].includes(quantity) ? quantity : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(Number(e.target.value)) }} className="w-full border rounded-lg px-4 py-3">
+          {!signageQuantity && <select aria-label="Quantity" value={[100, 250, 500, 1000, 2500, 5000].includes(quantity) ? quantity : ''} onChange={e => { setSelectedRowIdx(-1); setQuantity(Number(e.target.value)) }} className="w-full border rounded-lg px-4 py-3">
             <option value="" disabled>Custom quantity</option>
             {[100, 250, 500, 1000, 2500, 5000].filter(value => value >= minimumQuantity).map(value => <option key={value} value={value}>{value.toLocaleString()} — Quote required</option>)}
-          </select>
-          <label className="block mt-3 text-sm">Custom quantity
+          </select>}
+          <label className={signageQuantity ? "block text-sm" : "block mt-3 text-sm"}>{!signageQuantity && 'Custom quantity'}
           <input
             type="number"
-            aria-label="Custom quantity"
+            aria-label={signageQuantity ? "Quantity" : "Custom quantity"}
+            step={1}
             min={minimumQuantity}
             value={Number.isNaN(quantity) ? '' : quantity}
             onChange={e => { setSelectedRowIdx(-1); setQuantity(e.target.value === '' ? NaN : Number(e.target.value)) }}
@@ -456,6 +459,7 @@ export default function ProductOrderPage({
                 {bannerKind ? <BannerConfigurator order={order} kind={bannerKind} configuration={bannerConfiguration} onConfigurationChange={setBannerConfiguration} /> : <>
                 {bannerSizeSection}
                 <ConfiguratorOptions
+                  signageQuantity={pathname.startsWith('/shop/signage/')}
                   optionGroups={visibleGroups}
                   pricingTable={activePricingTable}
                   pricingNote={pricingNote}
@@ -510,6 +514,7 @@ export default function ProductOrderPage({
                   {bannerKind ? <BannerConfigurator order={order} kind={bannerKind} configuration={bannerConfiguration} onConfigurationChange={setBannerConfiguration} /> : <>
                   {bannerSizeSection}
                 <ConfiguratorOptions
+                  signageQuantity={pathname.startsWith('/shop/signage/')}
                     optionGroups={visibleGroups}
                     pricingTable={activePricingTable}
                     pricingNote={pricingNote}
