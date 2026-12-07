@@ -1,5 +1,6 @@
 'use client'
 
+import { normalizePresetQuantity } from '@/lib/preset-quantity'
 import { selectQuantityRow } from '@/lib/signage-quantity'
 
 import OrderShortcut from '@/components/shop/OrderShortcut'
@@ -385,6 +386,24 @@ export default function ProductOrderPage({
     Object.entries(rule.selections).every(([group, option]) => selections[group] === option)
   )
   const activePricingTable = matchedPricingRule?.pricingTable ?? pricingTable
+  const [previousTiers, setPreviousTiers] = useState(activePricingTable)
+  const [previousShowQuantity, setPreviousShowQuantity] = useState(showQuantity)
+  if (previousTiers !== activePricingTable || previousShowQuantity !== showQuantity) {
+    setPreviousTiers(activePricingTable)
+    setPreviousShowQuantity(showQuantity)
+    if (!pathname.startsWith('/shop/signage/')) {
+      const previousQuantity = selectedRowIdx >= 0 && !previousShowQuantity
+        ? Number(previousTiers?.[selectedRowIdx]?.qty) : quantity
+      const presets = showQuantity
+        ? Array.from(new Set([minimumQuantity, 100, 250, 500, 1000, 2500, 5000])).filter(q => q >= minimumQuantity).sort((a, b) => a - b)
+        : (activePricingTable ?? []).map(row => Number(row.qty))
+      const normalized = normalizePresetQuantity(previousQuantity, presets)
+      if (normalized !== undefined) {
+        setQuantity(normalized)
+        setSelectedRowIdx(showQuantity ? -1 : presets.indexOf(normalized))
+      }
+    }
+  }
   const activeRowIdx = Math.min(selectedRowIdx, Math.max((activePricingTable?.length ?? 1) - 1, 0))
   const currentRow = selectQuantityRow(activePricingTable, selectedRowIdx, activeRowIdx, quantity, pathname.startsWith('/shop/signage/') && Boolean(showQuantity))
   const effectiveIsRush = isRush && Boolean(currentRow?.rushPrice)
