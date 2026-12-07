@@ -1,5 +1,7 @@
 'use client'
 
+import { selectQuantityRow } from '@/lib/signage-quantity'
+
 import OrderShortcut from '@/components/shop/OrderShortcut'
 import FaqSection from '@/components/seo/FaqSection'
 import { departmentProductFaqs } from '@/lib/department-product-faqs'
@@ -382,7 +384,7 @@ export default function ProductOrderPage({
   )
   const activePricingTable = matchedPricingRule?.pricingTable ?? pricingTable
   const activeRowIdx = Math.min(selectedRowIdx, Math.max((activePricingTable?.length ?? 1) - 1, 0))
-  const currentRow = selectedRowIdx === -1 ? activePricingTable?.find(row => typeof row.qty === 'number' && row.qty === quantity) : activePricingTable?.[activeRowIdx]
+  const currentRow = selectQuantityRow(activePricingTable, selectedRowIdx, activeRowIdx, quantity, pathname.startsWith('/shop/signage/') && Boolean(showQuantity))
   const effectiveIsRush = isRush && Boolean(currentRow?.rushPrice)
   const unitPrice = currentRow
     ? effectiveIsRush && currentRow.rushPrice ? currentRow.rushPrice : currentRow.standardPrice
