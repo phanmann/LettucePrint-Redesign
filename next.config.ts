@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_MEDUSA_VERIFIED_PREVIEW: process.env.VERCEL_ENV === "preview" ? "true" : "false" },
   async redirects() {
     const aliases = [
       {
