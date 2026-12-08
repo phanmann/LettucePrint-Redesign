@@ -194,7 +194,11 @@ export default function PricingCalculator({ productName, materials = ['standard'
       {/* ── Quantity ── */}
       <div className="mb-6">
         <p className={sectionLabel}>Select a quantity</p>
-        {validSize ? (
+        {validSize && medusaPreviewEnabled ? (
+          <select aria-label="Quantity" value={quantity} onChange={event => setQuantity(Number(event.target.value))} className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
+            {QUANTITY_TIERS.map(qty => <option key={qty} value={qty}>{qty.toLocaleString()}</option>)}
+          </select>
+        ) : validSize ? (
           <QuantityDropdown unit="sticker"
             rows={qtyRows}
             value={quantity}

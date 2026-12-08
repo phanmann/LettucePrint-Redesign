@@ -140,7 +140,9 @@ export default function BusinessCardCalculator({ productName }: Props) {
       {/* ── Quantity ── */}
       <div className="mb-6">
         <p className={sectionLabel}>Select a quantity</p>
-        <QuantityDropdown unit="card"
+        {medusaPreviewEnabled ? (<select aria-label="Quantity" value={quantity} onChange={event => setQuantity(Number(event.target.value))} className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
+            {QUANTITY_TIERS.map(qty => <option key={qty} value={qty}>{qty.toLocaleString()}</option>)}
+          </select>) : (<QuantityDropdown unit="card"
           rows={qtyRows}
           value={quantity}
           showCustom={showCustomQty}
@@ -154,7 +156,7 @@ export default function BusinessCardCalculator({ productName }: Props) {
           }}
           minCustom={50}
           stepCustom={50}
-        />
+        />)}
       </div>
 
       {quantity > 1000 && <p className="mb-4 text-sm text-gray-700">For more than 1,000 cards, please call 347.603.0557 for a quote.</p>}

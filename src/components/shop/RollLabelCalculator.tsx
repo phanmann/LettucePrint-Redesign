@@ -209,7 +209,11 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
       {/* ── Quantity ── */}
       <div className="mb-6">
         <p className={sectionLabel}>Select a quantity</p>
-        {validSize ? (
+        {validSize && medusaPreviewEnabled ? (
+          <select aria-label="Quantity" value={quantity} onChange={event => setQuantity(Number(event.target.value))} className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
+            {QUANTITY_TIERS.map(qty => <option key={qty} value={qty}>{qty.toLocaleString()} labels</option>)}
+          </select>
+        ) : validSize ? (
           <QuantityDropdown unit="label"
             rows={qtyRows.map(r => ({ qty: r.qty, totalCents: r.totalCents, totalFmt: r.totalFmt, save: r.discountPct }))}
             value={quantity}
