@@ -1,5 +1,8 @@
 'use client'
 
+import { useMedusaQuote } from '@/lib/medusa-quote'
+import { medusaPreviewEnabled } from '@/lib/medusa-preview'
+
 import MobileOptionSelect from '@/components/shop/MobileOptionSelect'
 
 import { useState, useMemo } from 'react'
@@ -59,12 +62,14 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
 
   const fmt = (cents: number) => formatCents(cents)
 
-  const price = useMemo(() => {
+  const legacyPrice = useMemo(() => {
+    if (medusaPreviewEnabled) return null
     if (!validSize || !validQuantity) return null
     return calculateRollLabelPrice(width, height, quantity, material, finish)
   }, [width, height, quantity, material, finish, validSize, validQuantity])
 
   const qtyRows = useMemo(() => {
+    if (medusaPreviewEnabled) return []
     if (!validSize) return []
     return QUANTITY_TIERS.map(qty => {
       const result = calculateRollLabelPrice(width, height, qty, material, finish)
@@ -77,10 +82,19 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
     })
   }, [width, height, material, finish, validSize])
 
+  const [retry, setRetry] = useState(0)
+  const quoteState = useMedusaQuote({ engine: 'roll-label', config: { widthIn: width, heightIn: height, quantity, material, finish, ...labelDirection } }, retry)
+  const price = medusaPreviewEnabled
+    ? quoteState.status === 'ready'
+      ? { totalCents: quoteState.quote.totalCents, totalFormatted: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(quoteState.quote.totalCents / 100) }
+      : null
+    : legacyPrice
+
   const { addItem, artwork } = useProductOrder()
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
+    if (medusaPreviewEnabled) return
     if (!Number.isSafeInteger(quantity) || quantity < 50) return
     if (!price) return
     const sizeLabel = isCustomSize ? `${cw}" × ${ch}"` : (preset?.label ?? '')
@@ -229,6 +243,10 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
       </div>
 
       <ProductArtwork artwork={artwork} />
+      {medusaPreviewEnabled && <div role="status">Read-only pricing preview. Purchasing unavailable.
+        {quoteState.status === 'loading' ? ' Loading price…' : quoteState.status !== 'ready' ? ' Price not available.' : ''}
+        <button type="button" onClick={() => setRetry(value => value + 1)}>Retry pricing</button>
+      </div>}
       {/* ── Price Footer + CTA ── */}
       {validSize && price && (
         <>

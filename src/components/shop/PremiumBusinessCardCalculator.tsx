@@ -1,5 +1,8 @@
 'use client'
 
+import { useMedusaQuote } from '@/lib/medusa-quote'
+import { medusaPreviewEnabled } from '@/lib/medusa-preview'
+
 import MobileOptionSelect from '@/components/shop/MobileOptionSelect'
 
 import { useState, useMemo } from 'react'
@@ -50,20 +53,31 @@ export default function PremiumBusinessCardCalculator({ productName }: Props) {
   }
 
   // Compute price
-  const price = useMemo(() => {
+  const legacyPrice = useMemo(() => {
+    if (medusaPreviewEnabled) return null
     if (!Number.isSafeInteger(quantity) || quantity < 50) return null
     return calculatePrice(quantity, finish, weight, sides, spotSide)
   }, [quantity, finish, weight, sides, spotSide])
 
   // Quantity rows
   const qtyRows = useMemo(() => {
+    if (medusaPreviewEnabled) return []
     return getQuantityBreaks(finish, weight, sides, spotSide)
   }, [finish, weight, sides, spotSide])
+
+  const [retry, setRetry] = useState(0)
+  const quoteState = useMedusaQuote({ engine: 'premium-business-card', config: { quantity, finish, weight, sides, ...(hasSpotSideSelector(finish) ? { spotSide } : {}) } }, retry)
+  const price = medusaPreviewEnabled
+    ? quoteState.status === 'ready'
+      ? { totalCents: quoteState.quote.totalCents, totalFormatted: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(quoteState.quote.totalCents / 100) }
+      : null
+    : legacyPrice
 
   const { addItem, artwork } = useProductOrder()
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
+    if (medusaPreviewEnabled) return
     if (!Number.isSafeInteger(quantity) || quantity < 50 || !price) return
     const finishLabel = FINISH_LABELS[finish]
     const weightLabel = WEIGHT_LABELS[weight]
@@ -230,6 +244,10 @@ export default function PremiumBusinessCardCalculator({ productName }: Props) {
 
       {quantity > 1000 && <p className="mb-4 text-sm text-gray-700">For more than 1,000 cards, please call 347.603.0557 for a quote.</p>}
       <ProductArtwork artwork={artwork} />
+      {medusaPreviewEnabled && <div role="status">Read-only pricing preview. Purchasing unavailable.
+        {quoteState.status === 'loading' ? ' Loading price…' : quoteState.status !== 'ready' ? ' Price not available.' : ''}
+        <button type="button" onClick={() => setRetry(value => value + 1)}>Retry pricing</button>
+      </div>}
       {/* ── Price Footer + CTA ── */}
       <div className="border-t border-gray-200 pt-5 mb-4 flex items-end justify-between">
         <div>

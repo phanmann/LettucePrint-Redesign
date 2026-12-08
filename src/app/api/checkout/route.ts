@@ -1,3 +1,4 @@
+import { medusaPreviewEnabled, MEDUSA_PURCHASING_BLOCKED } from '@/lib/medusa-preview'
 import { authoritativeBusinessCardPrice } from '@/lib/business-card-checkout'
 import { authoritativeTentPrice, isTentItem } from '@/lib/tent-pricing'
 import { authoritativeBannerPrice } from '@/lib/banner-checkout'
@@ -160,6 +161,7 @@ function authoritativeStickerPrice(item: {
 }
 
 export async function POST(req: NextRequest) {
+  if (medusaPreviewEnabled) return NextResponse.json({ error: MEDUSA_PURCHASING_BLOCKED }, { status: 403 })
   try {
     const body = await req.json()
 

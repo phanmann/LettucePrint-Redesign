@@ -1,4 +1,6 @@
 'use client'
+import { medusaPreviewEnabled, MEDUSA_PURCHASING_BLOCKED } from '@/lib/medusa-preview'
+
 
 import {
   createContext, useContext, useEffect, useState, useCallback,
@@ -44,6 +46,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated])
 
   const addItem = useCallback((item: Omit<CartItem, 'id' | 'addedAt'>) => {
+    if (medusaPreviewEnabled) throw new Error(MEDUSA_PURCHASING_BLOCKED)
     const newItem: CartItem = {
       ...item,
       productPath: toShopPath(item.productPath),

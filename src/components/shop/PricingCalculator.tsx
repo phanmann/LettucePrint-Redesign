@@ -1,5 +1,8 @@
 'use client'
 
+import { useMedusaQuote } from '@/lib/medusa-quote'
+import { medusaPreviewEnabled } from '@/lib/medusa-preview'
+
 import MobileOptionSelect from '@/components/shop/MobileOptionSelect'
 
 import { useState, useMemo } from 'react'
@@ -47,7 +50,8 @@ export default function PricingCalculator({ productName, materials = ['standard'
   const ch = parseFloat(customHeight) || 0
   const validSize = cw >= 0.5 && cw <= 52 && ch >= 0.5 && ch <= 240
   // Compute price for current selection
-  const price = useMemo(() => {
+  const legacyPrice = useMemo(() => {
+    if (medusaPreviewEnabled) return null
     if (!Number.isSafeInteger(quantity) || quantity < 50) return null
     if (!validSize) return null
     return calculateCustomStickerPrice(cw, ch, quantity, material, finish)
@@ -55,6 +59,7 @@ export default function PricingCalculator({ productName, materials = ['standard'
 
   // Quantity rows
   const qtyRows = useMemo(() => {
+    if (medusaPreviewEnabled) return []
     if (!validSize) return []
     return QUANTITY_TIERS.map(qty => {
       const p = calculateCustomStickerPrice(cw, ch, qty, material, finish)
@@ -62,10 +67,19 @@ export default function PricingCalculator({ productName, materials = ['standard'
     })
   }, [cw, ch, material, finish, validSize])
 
+  const [retry, setRetry] = useState(0)
+  const quoteState = useMedusaQuote({ engine: 'sticker', config: { widthIn: cw, heightIn: ch, quantity, material, finish, rush: 'standard' } }, retry)
+  const price = medusaPreviewEnabled
+    ? quoteState.status === 'ready'
+      ? { totalCents: quoteState.quote.totalCents, totalFormatted: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(quoteState.quote.totalCents / 100) }
+      : null
+    : legacyPrice
+
   const { addItem, artwork } = useProductOrder()
   const [added, setAdded] = useState(false)
 
   const handleOrder = () => {
+    if (medusaPreviewEnabled) return
     if (!Number.isSafeInteger(quantity) || quantity < 50 || !price) return
     if (!validSize || !price) return
     addItem({
@@ -202,6 +216,10 @@ export default function PricingCalculator({ productName, materials = ['standard'
       </div>
 
       <ProductArtwork artwork={artwork} />
+      {medusaPreviewEnabled && <div role="status">Read-only pricing preview. Purchasing unavailable.
+        {quoteState.status === 'loading' ? ' Loading price…' : quoteState.status !== 'ready' ? ' Price not available.' : ''}
+        <button type="button" onClick={() => setRetry(value => value + 1)}>Retry pricing</button>
+      </div>}
       {/* ── Price Footer + CTA ── */}
       {validSize && price && (
         <>
