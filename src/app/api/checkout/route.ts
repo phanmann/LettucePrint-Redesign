@@ -161,7 +161,7 @@ function authoritativeStickerPrice(item: {
 }
 
 export async function POST(req: NextRequest) {
-  if (medusaPreviewEnabled) return NextResponse.json({ error: MEDUSA_PURCHASING_BLOCKED }, { status: 403 })
+  if (medusaPreviewEnabled || process.env.NEXT_PUBLIC_MEDUSA_PRICE_READ === 'true') return NextResponse.json({ error: MEDUSA_PURCHASING_BLOCKED }, { status: 403 })
   try {
     const body = await req.json()
 
