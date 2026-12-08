@@ -35,14 +35,14 @@ function load(path, imports, env, extra={}) {
  if(n==='@/lib/medusa-preview')return {medusaPreviewEnabled:enabled,MEDUSA_PURCHASING_BLOCKED:'blocked'}
  if(n==='next/server')return {NextResponse:{json:(body,opts)=>({body,status:opts?.status||200})}}
  if(n==='@/lib/stripe')return {getStripe:()=>{stripe++;return {checkout:{sessions:{create:async()=>({url:'test'})}}}}}
- if(n==='@/lib/sticker-catalog')return {STICKER_PRODUCT_MATERIALS:{'Custom Stickers':'standard'}}
- if(n==='@/lib/pricing')return {calculateCustomStickerPrice:()=>({totalCents:1000})}; return new Proxy({}, {get:(_,key)=>key==='isTentItem'?()=>false:()=>1000})
+ if(n==='@/lib/sticker-catalog')return {STICKER_PRODUCT_MATERIALS:{'Custom Stickers':['standard']}}
+ if(n==='@/lib/pricing')return {calculateCustomStickerPrice:()=>({totalCents:1000})}; return new Proxy({}, {get:(_,key)=>key==='isTentItem'?()=>false:()=>null})
  },{NEXT_PUBLIC_MEDUSA_PRICE_READ:String(enabled),NEXT_PUBLIC_SITE_URL:'https://example.invalid'})
  for(const body of [single,multi,{},null]){
  const before=stripe,p=parsed
  const result=await route.POST({json:async()=>{parsed++;if(body===null)throw Error('malformed JSON');return body}})
  if(enabled){assert.equal(result.status,403);assert.equal(parsed,p);assert.equal(stripe,before)}
- else {assert.equal(parsed,p+1);assert.notEqual(result.status,403)}
+ else {assert.equal(parsed,p+1);assert.notEqual(result.status,403); if(body===single || body===multi){assert.equal(result.status,200);assert.equal(result.body.url,'test');assert.equal(stripe,before+1)} else assert.equal(stripe,before)}
  }
  }
  assert.ok(stripe>=2,'flag-off valid requests must reach Stripe stub')
