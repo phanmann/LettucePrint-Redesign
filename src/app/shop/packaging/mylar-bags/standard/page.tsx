@@ -1,10 +1,10 @@
 import ProductOrderPage from '@/components/shop/ProductOrderPage'
 import {
   MYLAR_CR, MYLAR_GLOSS, MYLAR_MATTE, MYLAR_REGULAR, MYLAR_SOFT_TOUCH, MYLAR_SIZE,
-  mylarPriceCents,
+  mylarPriceCents, MYLAR_QUANTITIES,
 } from '@/lib/mylar-pricing'
 
-const quantities = [1000, 3000, 5000]
+const quantities = MYLAR_QUANTITIES
 const pricingRules = [
   { Seal: 'regular', Finish: 'gloss', material: MYLAR_REGULAR, finish: MYLAR_GLOSS },
   { Seal: 'cr', Finish: 'gloss', material: MYLAR_CR, finish: MYLAR_GLOSS },

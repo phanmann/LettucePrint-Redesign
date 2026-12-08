@@ -6,10 +6,20 @@ export const MYLAR_GLOSS = 'Gloss'
 export const MYLAR_MATTE = 'Matte'
 export const MYLAR_SOFT_TOUCH = 'Soft-Touch'
 
+export const MYLAR_QUANTITIES = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+
+// Approved tier unit rates; round only the final order total in cents.
 const BASE_PRICE_CENTS: Record<number, number> = {
   1000: 120000,
+  2000: 240000,
   3000: 140000,
+  4000: Math.round(140000 * 4000 / 3000),
   5000: 155000,
+  6000: 186000,
+  7000: 217000,
+  8000: 224000,
+  9000: 252000,
+  10000: 280000,
 }
 
 export function mylarPriceCents(config: {
