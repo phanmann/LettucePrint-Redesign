@@ -21,7 +21,7 @@ export interface MedusaQuote {
   breakdown: { printedUnitCents: number; rushFeeCents: number }
   normalizedConfig: Record<string, unknown>
   display: { summary: string }
-  rateVersion: string
+  rateVersion: number
 }
 export type QuoteState =
   | { status: 'off' | 'loading' | 'unavailable' | 'invalid'; quote?: never }
@@ -44,7 +44,7 @@ export async function fetchMedusaQuote(request: QuoteRequest, signal: AbortSigna
     if (!quote || quote.engine !== request.engine || quote.currencyCode !== 'usd' ||
         !Number.isSafeInteger(quote.totalCents) || quote.totalCents <= 0 ||
         !Number.isSafeInteger(quote.unitPriceCents) || quote.unitPriceCents < 0 ||
-        typeof quote.rateVersion !== 'string') return { status: 'unavailable' }
+        !Number.isSafeInteger(quote.rateVersion) || quote.rateVersion <= 0) return { status: 'unavailable' }
     return { status: 'ready', quote }
   } catch {
     return { status: 'unavailable' }

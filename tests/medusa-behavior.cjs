@@ -17,7 +17,7 @@ function load(path, imports, env, extra={}) {
  const req=q=>({engine:'sticker',config:{quantity:q}})
  const render=(q,retry=0)=>{rendered=hook.useMedusaQuote(req(q),retry);if(effect){const e=effect;effect=null;cleanup=e()}return rendered}
  const flush=async()=>{await new Promise(r=>setImmediate(r))}
- const answer=(i,total,status=200)=>pending[i]({status,ok:status===200,json:async()=>({quote:{engine:'sticker',currencyCode:'usd',totalCents:total,unitPriceCents:1,rateVersion:'v1'}})})
+ const answer=(i,total,status=200)=>pending[i]({status,ok:status===200,json:async()=>({quote:{engine:'sticker',currencyCode:'usd',totalCents:total,unitPriceCents:1,rateVersion:1}})})
  assert.equal(render(100).status,'loading');timer()
  assert.equal(render(200).status,'loading');timer()
  answer(1,200);await flush();assert.equal(render(200).quote.totalCents,200)
@@ -25,6 +25,12 @@ function load(path, imports, env, extra={}) {
  assert.equal(render(300).status,'loading');assert.equal(rendered.quote,undefined);timer()
  answer(2,0,503);await flush();assert.equal(render(300).status,'unavailable');assert.equal(rendered.quote,undefined)
  assert.equal(render(300,1).status,'loading');timer();answer(3,0,400);await flush();assert.equal(render(300,1).status,'invalid');assert.equal(rendered.quote,undefined)
+ for(const version of [1,2,0,-1,1.5,'1','v1',null,undefined,Number.MAX_SAFE_INTEGER+1]){
+ const result=hook.fetchMedusaQuote(req(400),new AbortController().signal)
+ pending[pending.length-1]({status:200,ok:true,json:async()=>({quote:{engine:'sticker',currencyCode:'usd',totalCents:400,unitPriceCents:1,rateVersion:version}})})
+ assert.equal((await result).status,version===1||version===2?'ready':'unavailable')
+ }
+ console.log('PASS positive integer rateVersion validation without coercion')
  cleanup()
  console.log('PASS executed hook lifecycle: superseded response, config change, retry, 503, 400; no stale quote')
  let stripe=0,parsed=0
