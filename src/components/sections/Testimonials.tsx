@@ -113,7 +113,7 @@ export default function Testimonials() {
               className="shrink-0 snap-start basis-full sm:basis-[calc((100%-20px)/2)] lg:basis-[calc((100%-40px)/3)] min-h-[300px] rounded-card p-6 flex flex-col gap-5 cursor-default"
               style={{ backgroundColor: t.bg, color: t.textColor }}
             >
-              <p className="text-[15px] leading-[1.7] font-medium flex-1">
+              <p className="text-lg md:text-xl leading-[1.6] font-medium flex-1">
                 &ldquo;{t.quote.slice(0, t.quote.indexOf(highlights[i]))}<strong className="font-bold">{highlights[i]}</strong>{t.quote.slice(t.quote.indexOf(highlights[i]) + highlights[i].length)}&rdquo;
               </p>
               <div className="flex items-center gap-3">
