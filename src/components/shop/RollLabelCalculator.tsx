@@ -261,7 +261,7 @@ export default function RollLabelCalculator({ productName, purchaseCtaStyle = 's
           <div className="flex gap-2">
             <Button
               onClick={handleOrder}
-              disabled={quantity < 50 || artwork.busy || labelDirection.applicationMethod === 'machine' && !labelDirection.unwindEdge}
+              disabled={medusaPreviewEnabled || quantity < 50 || artwork.busy || labelDirection.applicationMethod === 'machine' && !labelDirection.unwindEdge}
               size="lg"
               variant={purchaseCtaStyle === 'outline' ? 'secondary' : 'primary'}
               className={`flex-1 text-base font-semibold py-4 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed ${

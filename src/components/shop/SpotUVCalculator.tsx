@@ -198,7 +198,7 @@ export default function SpotUVCalculator({ productName }: Props) {
             <p className="text-xs text-gray-400 pb-1">{unitPriceLabel(price.totalCents, quantity, 'sticker')}</p>
           </div>
           <div className="flex gap-2">
-            <Button disabled={quantity < 50 || artwork.busy} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
+            <Button disabled={medusaPreviewEnabled || quantity < 50 || artwork.busy} onClick={handleOrder} size="lg" className="flex-1 !bg-lp-green hover:!bg-lp-green-dark text-white text-base font-semibold py-4 rounded-xl">
               {added ? '✓ Added to cart' : 'Add to cart'}
             </Button>
             <Button onClick={() => router.push('/cart')} size="lg" variant="secondary" className="px-4 py-4 rounded-xl border-gray-300 text-gray-700 hover:border-lp-green hover:text-lp-green">
