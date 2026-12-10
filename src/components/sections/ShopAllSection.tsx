@@ -26,6 +26,7 @@ const products = [
   },
   {
     name: 'Standard Retractable Banner',
+    cta: 'Shop retractable banners',
     href: '/shop/signage/banners/retractable-standard',
     description: 'A lightweight 33 × 80 in. pull-up banner with an aluminum stand and carry bag.',
     features: ['Fast setup', 'Print or full kit', 'Carry bag included'],
@@ -40,6 +41,7 @@ const products = [
   },
   {
     name: 'Premium Step and Repeat (10 × 8 ft)',
+    cta: 'Shop step & repeats',
     href: '/shop/signage/backdrops/step-repeat-10x8',
     description: 'A 10 × 8 ft event backdrop with an adjustable telescopic stand and proof review.',
     features: ['Event backdrop', 'Frame or graphic', 'Proof reviewed'],
@@ -67,7 +69,7 @@ export default function ShopAllSection() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
           {products.map((product) => (
             <Link
               key={product.href}
@@ -79,7 +81,7 @@ export default function ShopAllSection() {
                   productPath={product.href}
                   alt={product.name}
                   className="group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 33vw"
                 />
                 <span className="absolute top-3 left-3 bg-lp-green text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2 sm:px-3 py-1 sm:py-1.5 rounded-full">
                   {product.badge}
@@ -103,8 +105,8 @@ export default function ShopAllSection() {
                   ))}
                 </ul>
 
-                <div className="inline-flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-button border-2 border-lp-green bg-white px-3 sm:px-7 py-3 sm:py-3.5 text-[10px] sm:text-small font-semibold uppercase tracking-wider text-lp-green transition-all duration-200 group-hover:bg-lp-green group-hover:text-white">
-                  <span className="min-w-0 whitespace-normal break-words text-center leading-snug">Shop {product.name}</span>
+                <div className="inline-flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-button border-2 border-lp-green bg-white px-2 py-3 sm:py-3.5 text-sm font-semibold uppercase tracking-wider text-lp-green transition-all duration-200 group-hover:bg-lp-green group-hover:text-white">
+                  <span className="min-w-0 whitespace-nowrap text-center leading-snug">{product.cta ?? `Shop ${product.name}`}</span>
                   <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
                 </div>
               </div>
