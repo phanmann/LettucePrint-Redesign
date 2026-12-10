@@ -104,7 +104,8 @@ export default function ShopAllSection() {
                 </ul>
 
                 <div className="inline-flex w-full items-center justify-center gap-1.5 sm:gap-2 rounded-button border-2 border-lp-green bg-white px-3 sm:px-7 py-3 sm:py-3.5 text-[10px] sm:text-small font-semibold uppercase tracking-wider text-lp-green transition-all duration-200 group-hover:bg-lp-green group-hover:text-white">
-                  Shop Product <ArrowRight size={14} />
+                  <span className="min-w-0 whitespace-normal break-words text-center leading-snug">Shop {product.name}</span>
+                  <ArrowRight size={14} className="shrink-0" aria-hidden="true" />
                 </div>
               </div>
             </Link>
