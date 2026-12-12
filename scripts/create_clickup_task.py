@@ -37,7 +37,29 @@ import urllib.request
 import urllib.error
 from datetime import datetime
 
-CLICKUP_TOKEN = "pk_87423040_0Q5FFGFP7WE4U0DQRJMK2CKNLRUC4A72"
+import os
+from pathlib import Path
+
+
+def _load_clickup_token():
+    """Read the ClickUp token from the environment or the local secrets file.
+
+    Never hard-code API keys in this public repository.
+    """
+    token = os.environ.get("CLICKUP_TOKEN")
+    if token:
+        return token
+    creds = Path(os.environ.get(
+        "CLICKUP_CREDENTIALS_FILE",
+        Path.home() / ".openclaw/workspace/secrets/operational-credentials.json",
+    ))
+    try:
+        return json.loads(creds.read_text())["clickup"]["api_key"]
+    except (OSError, KeyError, ValueError):
+        raise SystemExit("Set CLICKUP_TOKEN or provide CLICKUP_CREDENTIALS_FILE with clickup.api_key")
+
+
+CLICKUP_TOKEN = _load_clickup_token()
 CLIENT_PROJECTS_LIST = "212512555"
 DELIVERY_DATE_FIELD = "712fcb2b-9981-4938-b524-86d6b6f9b6fb"
 TEMPLATE_2026 = "t-868k5kt9z"
