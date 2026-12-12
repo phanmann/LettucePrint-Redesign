@@ -1,11 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getResend } from '@/lib/resend'
+import { validateSignageDetails } from '@/lib/signage-quote'
 
 export async function POST(req: NextRequest) {
   try {
-    const resend = getResend()
     const body = await req.json()
-    const { service, projectDetails, timeline, contact } = body
+    if (!body || typeof body !== 'object' ||
+        typeof body.service !== 'string' || !body.service.trim() || body.service.length > 200 ||
+        typeof body.timeline !== 'string' || body.timeline.length > 300 ||
+        !body.contact || typeof body.contact !== 'object' ||
+        !['name', 'email'].every(key => typeof body.contact[key] === 'string' && body.contact[key].trim()) ||
+        !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(body.contact.email) ||
+        !['name', 'email', 'company', 'phone'].every(key => body.contact[key] === undefined || (typeof body.contact[key] === 'string' && body.contact[key].length <= 300)) ||
+        !body.projectDetails || typeof body.projectDetails !== 'object' || Array.isArray(body.projectDetails) ||
+        Object.keys(body.projectDetails).length > 40 ||
+        !Object.entries(body.projectDetails).every(([key, value]) => key.length <= 100 && typeof value === 'string' && value.length <= 4000)) {
+      return NextResponse.json({ error: 'Please check your contact and project details.' }, { status: 400 })
+    }
+    if (body.formType === 'signage-booth') {
+      const error = validateSignageDetails(body.projectDetails)
+      if (error) return NextResponse.json({ error }, { status: 400 })
+    }
+    const resend = getResend()
+    const service = escapeHtml(body.service)
+    const timeline = escapeHtml(body.timeline)
+    const projectDetails = Object.fromEntries(Object.entries(body.projectDetails as Record<string, string>).map(([key, value]) => [escapeHtml(key), escapeHtml(value)]))
+    const contact = {
+      name: escapeHtml(body.contact.name), company: escapeHtml(body.contact.company ?? ''),
+      email: escapeHtml(body.contact.email), phone: escapeHtml(body.contact.phone ?? ''),
+    }
+    const sourcePath = body.formType === 'signage-booth' ? '/services/signage/quote' : '/get-quote'
 
     const timelineLabel: Record<string, string> = {
       'asap':      'ASAP',
@@ -21,7 +45,7 @@ export async function POST(req: NextRequest) {
       .join('')
 
     // Internal notification
-    await resend.emails.send({
+    const notification = await resend.emails.send({
       from: 'Lettuce Print Website <onboarding@resend.dev>',
       to: 'info@lettuceprint.com',
       subject: `New Quote Request — ${service}${contact.company ? ` · ${contact.company}` : ''} · ${contact.name}`,
@@ -46,15 +70,20 @@ export async function POST(req: NextRequest) {
             </table>
             <a href="mailto:${contact.email}" style="background:#00a175;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600">Reply to ${contact.name}</a>
           </div>
-          <p style="color:#9ca3af;font-size:12px;text-align:center;margin-top:16px">Submitted via lettuceprint.com/get-quote</p>
+          <p style="color:#9ca3af;font-size:12px;text-align:center;margin-top:16px">Submitted via lettuceprint.com${sourcePath}</p>
         </div>
       `,
     })
 
-    // Customer confirmation
-    await resend.emails.send({
+    if (notification.error) {
+      return NextResponse.json({ error: 'Unable to deliver quote request.' }, { status: 502 })
+    }
+
+    // A confirmation failure must not invite duplicate requests after team delivery.
+    try {
+    const confirmation = await resend.emails.send({
       from: 'Lettuce Print <onboarding@resend.dev>',
-      to: contact.email,
+      to: body.contact.email,
       subject: `Got your quote request, ${contact.name.split(' ')[0]}!`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
@@ -79,6 +108,11 @@ export async function POST(req: NextRequest) {
       `,
     })
 
+    if (confirmation.error) console.error('Quote confirmation delivery failed')
+    } catch {
+      console.error('Quote confirmation delivery failed')
+    }
+
     return NextResponse.json({ success: true })
 
   } catch (error) {
@@ -92,4 +126,8 @@ function formatKey(key: string): string {
     .replace(/([A-Z])/g, ' $1')
     .replace(/^./, s => s.toUpperCase())
     .trim()
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 }
